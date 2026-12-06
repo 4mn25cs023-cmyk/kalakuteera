@@ -1,0 +1,5 @@
+flask
+gunicorn
+deep-translator
+qrcode
+Pillow
