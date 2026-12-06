@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'en') }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if session.get('lang') == 'kn' %}ಪಾವತಿ ರಸೀದಿ{% else %}Official Payment Receipt{% endif %} - KALAKUTEERA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .receipt-box { max-width: 600px; margin: 50px auto; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 10px solid #1E5631; }
+        .receipt-header { text-align: center; margin-bottom: 30px; border-bottom: 2px dashed #ddd; padding-bottom: 20px; }
+        .receipt-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 1.1rem; color: #444; gap: 16px; }
+        .receipt-row strong { color: #591C21; text-align: right; }
+        .print-btn { background: #8C3216; color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-size: 1.1rem; font-weight: bold; width: 100%; margin-top: 20px; }
+        
+        /* This CSS perfectly formats the page if the user clicks Print! */
+        @media print { 
+            .no-print { display: none !important; } 
+            .receipt-box { box-shadow: none; margin: 0; border: 1px solid #ddd; } 
+            body { background: white; } 
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4e8d9;">
+    
+    <div class="container">
+        <div class="receipt-box">
+            
+            <div class="receipt-header">
+                {% if order['payment_method'] == 'Cash on Delivery' %}
+                    <h1 style="color: #8C3216; margin: 0; font-size: 2.3rem;">📦 {% if session.get('lang') == 'kn' %}ಆರ್ಡರ್ ದೃಢೀಕರಿಸಲಾಗಿದೆ (COD){% else %}Order Confirmed (COD){% endif %}</h1>
+                {% else %}
+                    <h1 style="color: #1E5631; margin: 0; font-size: 2.5rem;">✅ {% if session.get('lang') == 'kn' %}ಪಾವತಿ ಯಶಸ್ವಿಯಾಗಿದೆ{% else %}Payment Successful{% endif %}</h1>
+                {% endif %}
+                <p style="color: #666; font-size: 1.1rem; margin-top: 5px;">{% if session.get('lang') == 'kn' %}ನಿಮ್ಮ ಆರ್ಡರ್ ಸ್ವೀಕರಿಸಲಾಗಿದೆ.{% else %}Your order has been officially placed.{% endif %}</p>
+            </div>
+
+            <!-- TRANSACTION DETAILS -->
+            <div class="receipt-row">
+                <span>{% if session.get('lang') == 'kn' %}ರಸೀದಿ ಸಂಖ್ಯೆ (Receipt ID):{% else %}Transaction Reference:{% endif %}</span>
+                <strong>KKT-TXN-00{{ order['id'] }}</strong>
+            </div>
+            
+            <div class="receipt-row">
+                <span>{% if session.get('lang') == 'kn' %}ಪಾವತಿ ವಿಧಾನ:{% else %}Mode of Payment:{% endif %}</span>
+                <strong>{{ order['payment_method'] }}</strong>
+            </div>
+
+            <div class="receipt-row">
+                <span>{% if session.get('lang') == 'kn' %}ಪಾವತಿ ಸ್ಥಿತಿ:{% else %}Payment Status:{% endif %}</span>
+                <strong>{{ order['payment_status'] }}</strong>
+            </div>
+
+            <!-- MIDDLEMAN PROTECTION: Only shows Seller Name, No Phone/Email -->
+            <div class="receipt-row">
+                <span>{% if session.get('lang') == 'kn' %}ಮಾರಾಟಗಾರರು (Sold By):{% else %}Sold By:{% endif %}</span>
+                <strong>{{ order['seller_name'] }}</strong>
+            </div>
+
+            {% if order['delivery_address'] %}
+            <div class="receipt-row">
+                <span>{% if session.get('lang') == 'kn' %}ತಲುಪಿಸುವ ವಿಳಾಸ:{% else %}Delivery Address:{% endif %}</span>
+                <strong>{{ order['delivery_address'] }}{% if order['pincode'] %} - {{ order['pincode'] }}{% endif %}</strong>
+            </div>
+            {% endif %}
+
+            <!-- ORDER BREAKDOWN -->
+            <div style="background: #FAF5EE; padding: 20px; border-radius: 5px; margin: 20px 0; border: 1px solid #E5D5C3;">
+                <div class="receipt-row">
+                    <span>{% if session.get('lang') == 'kn' %}ವಸ್ತು (Item):{% else %}Item:{% endif %}</span>
+                    <strong>{{ order['product_name'] }}</strong>
+                </div>
+                <div class="receipt-row">
+                    <span>{% if session.get('lang') == 'kn' %}ಪ್ರಮಾಣ (Qty):{% else %}Quantity:{% endif %}</span>
+                    <strong>{{ order['quantity'] }}</strong>
+                </div>
+                <div class="receipt-row" style="border-top: 1px solid #ddd; padding-top: 15px; margin-top: 15px;">
+                    <span style="font-weight: bold; font-size: 1.3rem;">
+                        {% if order['payment_method'] == 'Cash on Delivery' %}
+                            {% if session.get('lang') == 'kn' %}ತಲುಪಿಸಿದಾಗ ಪಾವತಿಸಬೇಕಾದ ಹಣ:{% else %}Payable on Delivery:{% endif %}
+                        {% else %}
+                            {% if session.get('lang') == 'kn' %}ಒಟ್ಟು ಹಣ (Total Paid):{% else %}Total Amount Paid:{% endif %}
+                        {% endif %}
+                    </span>
+                    <strong style="color: #1E5631; font-size: 1.5rem;">₹{{ (order['total_price'] or 0) | round | int }}</strong>
+                </div>
+            </div>
+            
+            <!-- PLATFORM ESCROW / COD GUARANTEE -->
+            <div style="text-align: center; color: #777; font-size: 0.9rem; margin-top: 20px;">
+                {% if order['payment_method'] == 'Cash on Delivery' %}
+                    📦 {% if session.get('lang') == 'kn' %}ವಸ್ತು ನಿಮ್ಮ ಕೈಸೇರಿದಾಗ ನಗದು ಪಾವತಿಸಿ.{% else %}Please pay the order total in cash upon delivery.{% endif %}
+                {% else %}
+                    🛡️ {% if session.get('lang') == 'kn' %}ಈ ಹಣವನ್ನು ಕಲಾಕುಟೀರ ಎಸ್ಕ್ರೋ ಖಾತೆಯಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿ ಇಡಲಾಗಿದೆ.{% else %}Funds are held securely in Kalakuteera Escrow until dispatch.{% endif %}
+                {% endif %}
+            </div>
+
+            <!-- BUTTONS (These disappear automatically when printing) -->
+            <div class="no-print">
+                <button onclick="window.print()" class="print-btn">🖨️ {% if session.get('lang') == 'kn' %}ರಸೀದಿ ಪ್ರಿಂಟ್ ಮಾಡಿ{% else %}Print Official Receipt{% endif %}</button>
+                <a href="/dashboard" class="btn" style="background: #591C21; color: white; display: block; text-align: center; padding: 12px; margin-top: 10px; border-radius: 5px; text-decoration: none; font-weight: bold;">
+                    {% if session.get('lang') == 'kn' %}ನನ್ನ ಖಾತೆಗೆ ಹಿಂತಿರುಗಿ{% else %}Return to Dashboard{% endif %}
+                </a>
+            </div>
+            
+        </div>
+    </div>
+</body>
+</html>

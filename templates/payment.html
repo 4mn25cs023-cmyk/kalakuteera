@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if session.get('lang') == 'kn' %}ಪಾವತಿ - ಕಲಾಕುಟೀರ{% else %}Payment - Kalakuteera{% endif %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .pay-box {
+            background: #faf5ee;
+            border: 1px solid #d9c4ad;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 12px;
+            margin-bottom: 14px;
+            display: none;
+        }
+        .pay-box.active {
+            display: block;
+        }
+        .pay-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #bbb;
+            border-radius: 6px;
+            box-sizing: border-box;
+            margin-top: 6px;
+            margin-bottom: 12px;
+            background: white;
+        }
+        .qr-frame {
+            display: inline-block;
+            background: white;
+            padding: 12px;
+            border: 2px solid #591C21;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .qr-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 16px);
+            gap: 2px;
+        }
+        .qr-cell {
+            width: 16px;
+            height: 16px;
+        }
+        .qr-dark {
+            background: #221512;
+        }
+        .qr-light {
+            background: #ffffff;
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4e8d9;">
+
+    <header style="background: #591C21; color: white; padding: 16px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <a href="/" style="color: white; text-decoration: none; font-weight: 900; font-size: 1.3rem;">
+            {% if session.get('lang') == 'kn' %}ಕಲಾಕುಟೀರ{% else %}KALAKUTEERA{% endif %}
+        </a>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <div style="background: #F4E8D9; padding: 6px 14px; border-radius: 20px; font-weight: 900;">
+                <a href="/set_lang/en" style="color: #591C21; text-decoration: none;">EN</a>
+                <span style="color: #591C21;">|</span>
+                <a href="/set_lang/kn" style="color: #591C21; text-decoration: none;">ಕನ್ನಡ</a>
+            </div>
+            <a href="/gallery" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                {% if session.get('lang') == 'kn' %}ಚಿತ್ರಸಂಪುಟ{% else %}Gallery{% endif %}
+            </a>
+            <a href="/dashboard" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                {% if session.get('lang') == 'kn' %}ಮಾಹಿತಿ ಫಲಕ{% else %}Dashboard{% endif %}
+            </a>
+        </div>
+    </header>
+
+    {% set qty = order['quantity'] or 1 %}
+    {% set base_unit = order['base_price'] or 0 %}
+    {% set items_gross = (order['total_price'] or 0) - (order['shipping_fee'] or 0) %}
+    {% set platform_fee = items_gross - (base_unit * qty) %}
+    {% if platform_fee < 0 %}{% set platform_fee = 0 %}{% endif %}
+
+    <div class="container" style="max-width: 620px; margin-top: 32px; padding-bottom: 45px;">
+        <div style="background: white; border-radius: 12px; padding: 26px; border-top: 5px solid #1E5631; box-shadow: 0 4px 16px rgba(0,0,0,0.08);">
+            <h2 style="margin-top: 0; color: #591C21;">
+                {% if session.get('lang') == 'kn' %}ಬಿಲ್ ವಿವರ{% else %}Bill Breakdown{% endif %}
+            </h2>
+
+            <p style="margin: 6px 0;"><strong>{% if session.get('lang') == 'kn' %}ವಸ್ತು:{% else %}Item:{% endif %}</strong> {{ order['product_name'] }} (x{{ qty }})</p>
+            <p style="margin: 6px 0;"><strong>{% if session.get('lang') == 'kn' %}ಮೂಲ ಬೆಲೆ:{% else %}Item Price:{% endif %}</strong> ₹{{ (base_unit * qty) | round | int }}</p>
+            <p style="margin: 6px 0;"><strong>{% if session.get('lang') == 'kn' %}ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕ:{% else %}Platform Fee:{% endif %}</strong> ₹{{ platform_fee | round | int }}</p>
+            <p style="margin: 6px 0;"><strong>{% if session.get('lang') == 'kn' %}ಡೆಲಿವರಿ ಶುಲ್ಕ:{% else %}Delivery Charge (for shipping):{% endif %}</strong> ₹{{ (order['shipping_fee'] or 0) | round | int }}</p>
+
+            <hr style="border: none; border-top: 1px solid #e5d5c3; margin: 14px 0;">
+
+            <div style="font-size: 1.45rem; font-weight: 900; color: #1E5631; margin-bottom: 18px;">
+                {% if session.get('lang') == 'kn' %}ಒಟ್ಟು ಪಾವತಿಸಬೇಕಾದ ಮೊತ್ತ:{% else %}Total Payable:{% endif %} ₹{{ (order['total_price'] or 0) | round | int }}
+            </div>
+
+            <form id="paymentForm" action="/payment/{{ order['id'] }}" method="POST" onsubmit="return validatePaymentForm();">
+                <label style="display: block; font-weight: bold; color: #591C21; margin-bottom: 6px;">
+                    {% if session.get('lang') == 'kn' %}ಪಾವತಿ ವಿಧಾನ:{% else %}Payment Method:{% endif %}
+                </label>
+                <select id="paymentMethod" name="payment_method" onchange="togglePaymentPanel();" style="width: 100%; padding: 11px; border: 1px solid #bbb; border-radius: 6px; font-size: 1rem; background: white;">
+                    <option value="UPI / QR Code">{% if session.get('lang') == 'kn' %}UPI / QR ಕೋಡ್{% else %}UPI / QR Code{% endif %}</option>
+                    <option value="Debit / Credit Card">{% if session.get('lang') == 'kn' %}ಡೆಬಿಟ್ / ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್{% else %}Debit / Credit Card{% endif %}</option>
+                    <option value="Net Banking">{% if session.get('lang') == 'kn' %}ನೆಟ್ ಬ್ಯಾಂಕಿಂಗ್{% else %}Net Banking{% endif %}</option>
+                    <option value="Cash on Delivery">{% if session.get('lang') == 'kn' %}ಕ್ಯಾಶ್ ಆನ್ ಡೆಲಿವರಿ (COD){% else %}Cash on Delivery{% endif %}</option>
+                </select>
+
+                <!-- 1. UPI / QR CODE PANEL -->
+                <div id="panel-upi" class="pay-box active">
+                    <strong>{% if session.get('lang') == 'kn' %}ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ UPI ಮೂಲಕ ಪಾವತಿಸಿ{% else %}Scan QR Code or Pay via UPI{% endif %}</strong>
+                    <div style="text-align: center;">
+                        <div class="qr-frame">
+                            <div class="qr-grid" aria-label="Sample Payment QR Code">
+                                <span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-light"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span>
+                                <span class="qr-cell qr-dark"></span><span class="qr-cell qr-light"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-light"></span><span class="qr-cell qr-dark"></span>
+                                <span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-light"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span>
+                                <span class="qr-cell qr-light"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-light"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-light"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-light"></span>
+                                <span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-light"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-light"></span><span class="qr-cell qr-dark"></span>
+                                <span class="qr-cell qr-dark"></span><span class="qr-cell qr-light"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-light"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-light"></span>
+                                <span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-light"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span><span class="qr-cell qr-dark"></span>
+                            </div>
+                            <div style="font-size: 0.82rem; font-weight: bold; color: #591C21; margin-top: 8px;">
+                                kalakuteera@upi | ₹{{ (order['total_price'] or 0) | round | int }}
+                            </div>
+                        </div>
+                    </div>
+                    <label style="display: block; font-size: 0.92rem; font-weight: bold;">
+                        {% if session.get('lang') == 'kn' %}ನಿಮ್ಮ UPI ID ನಮೂದಿಸಿ (ಕಡ್ಡಾಯ):{% else %}Enter Your UPI ID (Mandatory):{% endif %}
+                    </label>
+                    <input id="upiIdInput" type="text" class="pay-input" placeholder="e.g., customer@okaxis">
+                </div>
+
+                <!-- 2. CARD PANEL -->
+                <div id="panel-card" class="pay-box">
+                    <strong>{% if session.get('lang') == 'kn' %}ಕಾರ್ಡ್ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ{% else %}Enter Card Details{% endif %}</strong>
+                    <label style="display: block; font-size: 0.92rem; font-weight: bold; margin-top: 8px;">
+                        {% if session.get('lang') == 'kn' %}ಕಾರ್ಡ್ ಸಂಖ್ಯೆ (16 ಅಂಕಿ):{% else %}Card Number:{% endif %}
+                    </label>
+                    <input id="cardNumberInput" type="text" maxlength="19" class="pay-input" placeholder="1234 5678 9012 3456">
+
+                    <div style="display: flex; gap: 12px;">
+                        <div style="flex: 1;">
+                            <label style="display: block; font-size: 0.92rem; font-weight: bold;">
+                                {% if session.get('lang') == 'kn' %}ಮಾನ್ಯತೆ (MM/YY):{% else %}Expiry (MM/YY):{% endif %}
+                            </label>
+                            <input id="cardExpiryInput" type="text" maxlength="5" class="pay-input" placeholder="08/28">
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="display: block; font-size: 0.92rem; font-weight: bold;">CVV:</label>
+                            <input id="cardCvvInput" type="password" maxlength="4" class="pay-input" placeholder="123">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. NET BANKING PANEL -->
+                <div id="panel-netbanking" class="pay-box">
+                    <strong>{% if session.get('lang') == 'kn' %}ನೆಟ್ ಬ್ಯಾಂಕಿಂಗ್ ಪ್ರಕ್ರಿಯೆ{% else %}Net Banking Procedure{% endif %}</strong>
+                    <label style="display: block; font-size: 0.92rem; font-weight: bold; margin-top: 8px;">
+                        {% if session.get('lang') == 'kn' %}ಬ್ಯಾಂಕ್ ಆಯ್ಕೆಮಾಡಿ:{% else %}Select Bank:{% endif %}
+                    </label>
+                    <select id="bankSelectInput" class="pay-input">
+                        <option value="">{% if session.get('lang') == 'kn' %}-- ಬ್ಯಾಂಕ್ ಆರಿಸಿ --{% else %}-- Choose Bank --{% endif %}</option>
+                        <option value="SBI">State Bank of India (SBI)</option>
+                        <option value="HDFC">HDFC Bank</option>
+                        <option value="ICICI">ICICI Bank</option>
+                        <option value="Canara">Canara Bank</option>
+                    </select>
+                    <label style="display: block; font-size: 0.92rem; font-weight: bold;">
+                        {% if session.get('lang') == 'kn' %}ಬ್ಯಾಂಕ್ ಯೂಸರ್ ID:{% else %}Bank User ID:{% endif %}
+                    </label>
+                    <input id="netbankUserInput" type="text" class="pay-input" placeholder="e.g., netuser101">
+                    <ol style="margin: 0; padding-left: 18px; font-size: 0.9rem; color: #444; line-height: 1.5;">
+                        <li>{% if session.get('lang') == 'kn' %}ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಮತ್ತು ಯೂಸರ್ ID ದೃಢೀಕರಿಸಿ.{% else %}Confirm your bank and user ID.{% endif %}</li>
+                        <li>{% if session.get('lang') == 'kn' %}ಎಸ್ಕ್ರೋ ಖಾತೆಗೆ ₹{{ (order['total_price'] or 0) | round | int }} ವರ್ಗಾವಣೆಗೆ ಮುಂದುವರಿಯಿರಿ.{% else %}Authorize ₹{{ (order['total_price'] or 0) | round | int }} transfer to Kalakuteera Escrow.{% endif %}</li>
+                        <li>{% if session.get('lang') == 'kn' %}ಪಾವತಿ ನಂತರ ರಶೀದಿ ಡೌನ್‌ಲೋಡ್/ಪ್ರಿಂಟ್ ಮಾಡಿ.{% else %}Print or save your receipt right after confirmation.{% endif %}</li>
+                    </ol>
+                </div>
+
+                <!-- 4. CASH ON DELIVERY PANEL -->
+                <div id="panel-cod" class="pay-box">
+                    <strong>{% if session.get('lang') == 'kn' %}ಕ್ಯಾಶ್ ಆನ್ ಡೆಲಿವರಿ (COD) ಮಾಹಿತಿ{% else %}Cash on Delivery Confirmation{% endif %}</strong>
+                    <p style="margin: 8px 0 0 0; font-size: 0.92rem; color: #444; line-height: 1.5;">
+                        {% if session.get('lang') == 'kn' %}
+                            ವಸ್ತು ನಿಮ್ಮ ವಿಳಾಸಕ್ಕೆ ಬಂದಾಗ ನಗದು (₹{{ (order['total_price'] or 0) | round | int }}) ಪಾವತಿಸಿ. ಈಗ ಆರ್ಡರ್ ದೃಢೀಕರಿಸಿ ರಶೀದಿ ಪಡೆಯಬಹುದು.
+                        {% else %}
+                            You will pay <strong>₹{{ (order['total_price'] or 0) | round | int }}</strong> in cash when the item arrives at your delivery address. Confirm now to generate your order receipt.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div id="payError" style="color: #842029; background: #f8d7da; padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; display: none; font-weight: bold;"></div>
+
+                <button type="submit" style="width: 100%; background: #1E5631; color: white; padding: 13px; border: none; border-radius: 6px; font-size: 1.05rem; font-weight: bold; cursor: pointer;">
+                    {% if session.get('lang') == 'kn' %}ಪಾವತಿ ಪೂರ್ಣಗೊಳಿಸಿ{% else %}Complete Payment{% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function togglePaymentPanel() {
+            var method = document.getElementById("paymentMethod").value;
+            document.getElementById("panel-upi").classList.remove("active");
+            document.getElementById("panel-card").classList.remove("active");
+            document.getElementById("panel-netbanking").classList.remove("active");
+            document.getElementById("panel-cod").classList.remove("active");
+            document.getElementById("payError").style.display = "none";
+
+            if (method === "UPI / QR Code") {
+                document.getElementById("panel-upi").classList.add("active");
+            } else if (method === "Debit / Credit Card") {
+                document.getElementById("panel-card").classList.add("active");
+            } else if (method === "Net Banking") {
+                document.getElementById("panel-netbanking").classList.add("active");
+            } else {
+                document.getElementById("panel-cod").classList.add("active");
+            }
+        }
+
+        function validatePaymentForm() {
+            var method = document.getElementById("paymentMethod").value;
+            var errBox = document.getElementById("payError");
+            errBox.style.display = "none";
+
+            if (method === "UPI / QR Code") {
+                var upi = document.getElementById("upiIdInput").value.trim();
+                if (!upi || upi.indexOf("@") === -1) {
+                    errBox.textContent = "Please enter a valid UPI ID (for example, name@upi).";
+                    errBox.style.display = "block";
+                    return false;
+                }
+            } else if (method === "Debit / Credit Card") {
+                var cardNum = document.getElementById("cardNumberInput").value.replace(/\s+/g, "");
+                var exp = document.getElementById("cardExpiryInput").value.trim();
+                var cvv = document.getElementById("cardCvvInput").value.trim();
+                if (cardNum.length < 12 || !exp || cvv.length < 3) {
+                    errBox.textContent = "Please enter card number, expiry (MM/YY), and CVV.";
+                    errBox.style.display = "block";
+                    return false;
+                }
+            } else if (method === "Net Banking") {
+                var bank = document.getElementById("bankSelectInput").value;
+                var nbUser = document.getElementById("netbankUserInput").value.trim();
+                if (!bank || !nbUser) {
+                    errBox.textContent = "Please select a bank and enter your Net Banking User ID.";
+                    errBox.style.display = "block";
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        togglePaymentPanel();
+    </script>
+</body>
+</html>

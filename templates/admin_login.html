@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if session.get('lang') == 'kn' %}ಅಡ್ಮಿನ್ ಲಾಗಿನ್ - ಕಲಾಕುಟೀರ{% else %}Administrator Login - Kalakuteera{% endif %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body style="background-color: #2B2118;">
+<div style="text-align: right; padding: 5px 20px; background: #2B2118; border-bottom: 1px solid #444;">
+    <a href="/set_lang/en" style="margin-right:10px; color:#D9A05B; text-decoration:none; font-weight:bold;">English</a> | 
+    <a href="/set_lang/kn" style="margin-left:10px; color:#D9A05B; text-decoration:none; font-weight:bold;">ಕನ್ನಡ</a>
+</div>
+<div class="container" style="max-width: 440px; margin-top: 8%;">
+    <div class="form-card" style="box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 2px solid #D9A05B;">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <h2 style="color: #8C3216;">🛡️ {% if session.get('lang') == 'kn' %}ಕಲಾಕುಟೀರ ಅಡ್ಮಿನ್ ಪೋರ್ಟಲ್{% else %}Kalakuteera Admin Portal{% endif %}</h2>
+            <p style="font-size: 0.85rem; color: #666;">{% if session.get('lang') == 'kn' %}KYC ಪರಿಶೀಲನೆ ಮತ್ತು ಸಿಸ್ಟಮ್ ನಿಯಂತ್ರಣಗಳಿಗಾಗಿ ನಿರ್ಬಂಧಿತ ಪ್ರದೇಶ.{% else %}Restricted area for KYC verification and system controls.{% endif %}</p>
+        </div>
+        {% if error %}
+            <div style="background:#F8D7DA; color:#721C24; padding:10px; border-radius:6px; margin-bottom:15px; font-size:0.9rem;">
+                ⚠️ {{ error }}
+            </div>
+        {% endif %}
+        <form action="/admin/login" method="POST">
+            <div class="form-group">
+                <label>{% if session.get('lang') == 'kn' %}ಅಡ್ಮಿನ್ ಬಳಕೆದಾರರ ಹೆಸರು:{% else %}Admin Username:{% endif %}</label>
+                <input type="text" name="username" placeholder="{% if session.get('lang') == 'kn' %}ಅಡ್ಮಿನ್ ಬಳಕೆದಾರರ ಹೆಸರನ್ನು ನಮೂದಿಸಿ{% else %}Enter admin username{% endif %}" required>
+            </div>
+            <div class="form-group">
+                <label>{% if session.get('lang') == 'kn' %}ಮಾಸ್ಟರ್ ಪಾಸ್‌ವರ್ಡ್:{% else %}Master Password:{% endif %}</label>
+                <input type="password" name="password" placeholder="{% if session.get('lang') == 'kn' %}ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ{% else %}Enter password{% endif %}" required>
+            </div>
+            <button type="submit" class="btn" style="width: 100%; padding: 12px; background: #8C3216;">
+                {% if session.get('lang') == 'kn' %}ಪ್ಯಾನಲ್ ಪ್ರವೇಶಿಸಿ{% else %}Authorize & Access Panel{% endif %}
+            </button>
+        </form>
+        <div style="text-align: center; margin-top: 15px;">
+            <a href="/" style="color: #666; font-size: 0.85rem; text-decoration: none;">← {% if session.get('lang') == 'kn' %}ಮಾರುಕಟ್ಟೆಗೆ ಹಿಂತಿರುಗಿ{% else %}Return to Marketplace{% endif %}</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

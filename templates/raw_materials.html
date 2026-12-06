@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if session.get('lang') == 'kn' %}ಕಚ್ಚಾ ವಸ್ತುಗಳ ಮಾರುಕಟ್ಟೆ{% else %}Raw Materials Market{% endif %} - KALAKUTEERA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4e8d9;">
+    
+    <!-- HEADER -->
+    <header style="position: relative; overflow: hidden; height: 180px; display: flex; align-items: center; justify-content: center; text-align: center;">
+        <img src="{{ url_for('static', filename='images.jpeg') }}" alt="Mysuru Palace" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0.35;">
+        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(30,86,49,0.9), rgba(89,28,33,0.85)); z-index: 2;"></div>
+        <div style="position: relative; z-index: 3;">
+            <h1 style="margin: 0; font-size: 3.5rem; font-weight: 900; text-transform: uppercase; text-shadow: 2px 2px 8px rgba(0,0,0,0.8); color: white;">
+                {% if session.get('lang') == 'kn' %}ಕಚ್ಚಾ ವಸ್ತುಗಳ ಮಾರುಕಟ್ಟೆ{% else %}B2B RAW MATERIALS{% endif %}
+            </h1>
+        </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <div style="background: #591C21; padding: 15px; display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+        <div style="background: #F4E8D9; padding: 6px 15px; border-radius: 20px; font-weight: 900;">
+            <a href="/set_lang/en" style="color: #591C21; text-decoration: none;">EN</a> <span style="color: #591C21;">|</span> <a href="/set_lang/kn" style="color: #591C21; text-decoration: none;">ಕನ್ನಡ</a>
+        </div>
+        
+        <a href="/dashboard/artisan" class="btn btn-outline" style="color: white; border-color: white;">🏠 {% if session.get('lang') == 'kn' %}ನನ್ನ ಖಾತೆಗೆ ಹಿಂತಿರುಗಿ{% else %}Back to Dashboard{% endif %}</a>
+    </div>
+
+    <div class="container" style="margin-top: 30px;">
+        
+        <!-- REGION FILTER -->
+        <div class="filter-bar">
+            <span style="font-weight:bold; color:#591C21;">
+                {% if session.get('lang') == 'kn' %}📍 ಊರಿನ ಪ್ರಕಾರ ಹುಡುಕಿ:{% else %}📍 Filter by Region:{% endif %}
+            </span>
+            <div>
+                <a href="/raw_materials" class="btn" style="background: #8C3216; color: white;">{% if session.get('lang') == 'kn' %}ಎಲ್ಲಾ ಊರುಗಳು{% else %}All Regions{% endif %}</a>
+                <a href="/raw_materials?district=Mysuru" class="btn btn-outline" style="color:#8C3216; border-color:#8C3216;">{% if session.get('lang') == 'kn' %}ಮೈಸೂರು{% else %}Mysuru{% endif %}</a>
+                <a href="/raw_materials?district=Ramanagara" class="btn btn-outline" style="color:#8C3216; border-color:#8C3216;">{% if session.get('lang') == 'kn' %}ರಾಮನಗರ{% else %}Ramanagara{% endif %}</a>
+            </div>
+        </div>
+
+        <!-- B2B GRID -->
+        <div class="grid">
+            {% for p in products %}
+            <div class="card">
+                <img src="{{ url_for('static', filename='uploads/' + p['image_file']) }}" alt="{{ p['name'] }}">
+                <div class="card-body">
+                    <span class="badge" style="background: #1E5631;">{{ p['craft_type'] }}</span>
+                    {% if p['stock'] <= 0 %}
+                        <span class="badge" style="background:#dc3545; color:white; font-weight:bold;">
+                            {% if session.get('lang') == 'kn' %}ಎಲ್ಲಾ ಮಾರಾಟವಾಗಿದೆ{% else %}Sold Out{% endif %}
+                        </span>
+                    {% endif %}
+                    
+                    <h3>{{ p['name'] }}</h3>
+                    
+                    <!-- MIDDLEMAN PROTECTION: Only shows Name and District -->
+                    <p style="font-size:0.9rem;">
+                        {% if session.get('lang') == 'kn' %}ಮಾರಾಟಗಾರರು:{% else %}Supplier:{% endif %}
+                        <strong>{{ p['seller_name'] }}</strong> ({{ p['district'] }})
+                    </p>
+                    
+                    <!-- 10% PLATFORM FEE CORRECTLY APPLIED TO BUYING ARTISAN -->
+                    <div class="price">₹{{ (p['price'] * 1.10) | round | int }} <small>({% if session.get('lang') == 'kn' %}ಪ್ರತಿ {{ p['unit'] }}ಗೆ{% else %}Per {{ p['unit'] }}{% endif %})</small></div>
+                    
+                    {% if p['stock'] > 0 %}
+                        <a href="/product/{{ p['id'] }}" class="btn" style="background: #1E5631; color: white; width:100%; text-align:center;">{% if session.get('lang') == 'kn' %}ಪೂರ್ತಿ ವಿವರ ನೋಡಿ{% else %}View Details{% endif %}</a>
+                    {% else %}
+                        <!-- DISABLED BUTTON FOR SOLD OUT ITEMS -->
+                        <button class="btn" style="width:100%; text-align:center; background:#6c757d; color:#fff; border:none; cursor:not-allowed;">{% if session.get('lang') == 'kn' %}ಎಲ್ಲಾ ಮಾರಾಟವಾಗಿದೆ{% else %}Sold Out{% endif %}</button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            
+            <!-- EMPTY STATE POLISH -->
+            {% if not products %}
+            <div style="grid-column: 1 / -1; text-align:center; padding: 50px; background: white; border-radius:10px; border: 2px dashed #E5D5C3; margin-top: 20px;">
+                <h2 style="color:#591C21; margin-bottom:10px;">
+                    {% if session.get('lang') == 'kn' %}ಯಾವುದೇ ಕಚ್ಚಾ ವಸ್ತುಗಳು ಲಭ್ಯವಿಲ್ಲ!{% else %}No raw materials available yet!{% endif %}
+                </h2>
+                <p style="color: #777;">{% if session.get('lang') == 'kn' %}ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.{% else %}Please check back later as suppliers upload new stock.{% endif %}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

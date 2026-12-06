@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if session.get('lang') == 'kn' %}ಗ್ರಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್{% else %}Customer Dashboard - Kalakuteera{% endif %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .step-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+        .step-pill { padding: 6px 8px; border-radius: 5px; font-size: 0.78rem; font-weight: bold; text-align: center; background: #e8ddd0; color: #5c4d42; }
+        .step-done { background: #1E5631; color: #ffffff; }
+        .notif-wrap { position: relative; display: inline-block; }
+        .notif-btn { background: #8C3216; color: white; border: none; padding: 8px 14px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; cursor: pointer; }
+        .notif-menu { display: none; position: absolute; right: 0; top: 42px; width: 320px; background: white; color: #2B2118; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); padding: 12px; z-index: 999; border: 1px solid #e5d5c3; text-align: left; }
+        .notif-menu.open { display: block; }
+        .notif-item { padding: 8px; border-bottom: 1px solid #f0e6da; font-size: 0.85rem; }
+        .notif-item:last-child { border-bottom: none; }
+        .notif-item a { color: #591C21; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4e8d9;">
+
+    <header style="background: #591C21; color: white; padding: 16px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <h2 style="margin: 0;">
+            {% if session.get('lang') == 'kn' %}ಕಲಾಕುಟೀರ | ಗ್ರಾಹಕರು{% else %}KALAKUTEERA | Customer Orders{% endif %}
+        </h2>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <div style="background: #F4E8D9; padding: 6px 14px; border-radius: 20px; font-weight: 900;">
+                <a href="/set_lang/en" style="color: #591C21; text-decoration: none;">EN</a>
+                <span style="color: #591C21;">|</span>
+                <a href="/set_lang/kn" style="color: #591C21; text-decoration: none;">ಕನ್ನಡ</a>
+            </div>
+            <div class="notif-wrap">
+                <button type="button" class="notif-btn" onclick="toggleNotifMenu('customerNotifMenu')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -2px; margin-right: 4px;"><path d="M12 2a7 7 0 0 0-7 7v4.29l-1.71 1.71A1 1 0 0 0 4 17h16a1 1 0 0 0 .71-1.71L19 13.29V9a7 7 0 0 0-7-7zm0 20a3 3 0 0 0 2.83-2H9.17A3 3 0 0 0 12 22z"/></svg>
+                    {% if session.get('lang') == 'kn' %}ನವೀಕರಣಗಳು{% else %}Notifications{% endif %} ({{ active_notifications | length }})
+                </button>
+                <div id="customerNotifMenu" class="notif-menu">
+                    <div style="font-weight: bold; color: #591C21; margin-bottom: 6px;">
+                        {% if session.get('lang') == 'kn' %}ಹೊಸ ಕರಕುಶಲ ವಸ್ತುಗಳ ಅಪ್‌ಲೋಡ್‌ಗಳು{% else %}New Craft Uploads{% endif %}
+                    </div>
+                    {% for n in active_notifications %}
+                    <div class="notif-item">
+                        <a href="{{ n['url'] }}">{{ n['message'] }}</a>
+                    </div>
+                    {% else %}
+                    <div class="notif-item" style="color: #666;">
+                        {% if session.get('lang') == 'kn' %}ಯಾವುದೇ ಹೊಸ ನವೀಕರಣಗಳಿಲ್ಲ.{% else %}No new notifications.{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <a href="/gallery" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                {% if session.get('lang') == 'kn' %}ಚಿತ್ರಸಂಪುಟ{% else %}Gallery{% endif %}
+            </a>
+            <a href="/help" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                {% if session.get('lang') == 'kn' %}ಸಹಾಯ{% else %}Help & Support{% endif %}
+            </a>
+            <a href="/" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                {% if session.get('lang') == 'kn' %}ಮುಖಪುಟ{% else %}Home{% endif %}
+            </a>
+            <a href="/logout" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                {% if session.get('lang') == 'kn' %}ಹೊರಗೆ ಹೋಗಿ{% else %}Logout{% endif %}
+            </a>
+        </div>
+    </header>
+
+    <div class="container" style="max-width: 920px; margin-top: 30px; padding-bottom: 45px;">
+        <h2 style="color: #591C21; margin-bottom: 20px;">
+            {% if session.get('lang') == 'kn' %}ನನ್ನ ಆರ್ಡರ್‌ಗಳು ಮತ್ತು ಡೆಲಿವರಿ ಸ್ಥಿತಿ{% else %}My Orders & Live Delivery Status{% endif %}
+        </h2>
+
+        {% for o in orders %}
+        {% set step = status_to_step(o['order_status']) %}
+        <div style="background: white; border-radius: 10px; padding: 20px; margin-bottom: 16px; border-left: 5px solid #1E5631; box-shadow: 0 3px 10px rgba(0,0,0,0.06);">
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                <h3 style="margin: 0; color: #2B2118;">{{ o['product_name'] }} (x{{ o['quantity'] }})</h3>
+                <span style="font-weight: 900; color: #1E5631; font-size: 1.15rem;">₹{{ o['total_price'] }}</span>
+            </div>
+
+            <p style="margin: 8px 0 4px 0; color: #444;">
+                <strong>{% if session.get('lang') == 'kn' %}ಮಾರಾಟಗಾರರು:{% else %}Seller:{% endif %}</strong> {{ o['seller_name'] }} ({{ o['district'] }}) |
+                <strong>{% if session.get('lang') == 'kn' %}ಪಾವತಿ ಸ್ಥಿತಿ:{% else %}Payment:{% endif %}</strong> {{ o['payment_status'] }} ({{ o['payment_method'] }})
+            </p>
+
+            <p style="margin: 4px 0; color: #591C21; font-weight: bold;">
+                {% if session.get('lang') == 'kn' %}ಪ್ರಸ್ತುತ ಸ್ಥಿತಿ:{% else %}Current Order Status:{% endif %} {{ o['order_status'] }}
+            </p>
+
+            <div class="step-bar">
+                <div class="step-pill {% if step >= 1 %}step-done{% endif %}">1. Preparing</div>
+                <div class="step-pill {% if step >= 2 %}step-done{% endif %}">2. Post Office</div>
+                <div class="step-pill {% if step >= 3 %}step-done{% endif %}">3. Arriving Tomorrow</div>
+                <div class="step-pill {% if step >= 4 %}step-done{% endif %}">4. Delivered & Settled</div>
+            </div>
+
+            {% if o['delivery_address'] %}
+            <p style="margin: 4px 0; color: #555; font-size: 0.92rem;">
+                <strong>{% if session.get('lang') == 'kn' %}ವಿಳಾಸ:{% else %}Delivery Address:{% endif %}</strong> {{ o['delivery_address'] }} - {{ o['pincode'] }}
+            </p>
+            {% endif %}
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+                <a href="/receipt/{{ o['id'] }}" style="background: #591C21; color: white; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; font-size: 0.9rem;">
+                    {% if session.get('lang') == 'kn' %}ರಶೀದಿ ನೋಡಿ{% else %}View / Print Receipt{% endif %}
+                </a>
+
+                {% if o['payment_status'] == 'Unpaid' %}
+                <a href="/payment/{{ o['id'] }}" style="background: #1E5631; color: white; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; font-size: 0.9rem;">
+                    {% if session.get('lang') == 'kn' %}ಈಗ ಪಾವತಿಸಿ{% else %}Pay Now{% endif %}
+                </a>
+                <form action="/delete_order/{{ o['id'] }}" method="POST" style="display: inline;">
+                    <button type="submit" style="background: #dc3545; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; font-size: 0.9rem; cursor: pointer;">
+                        {% if session.get('lang') == 'kn' %}ರದ್ದುಮಾಡಿ{% else %}Cancel Order{% endif %}
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if (o['sample_approved'] if 'sample_approved' in o.keys() else 1) == 0 %}
+                <form action="/approve_sample/{{ o['id'] }}" method="POST" style="display: inline;">
+                    <button type="submit" style="background: #8C3216; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; font-size: 0.9rem; cursor: pointer;">
+                        {% if session.get('lang') == 'kn' %}ಮಾದರಿ ಅನುಮೋದಿಸಿ{% else %}Approve Sample / Spec{% endif %}
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div style="background: white; padding: 24px; border-radius: 10px; color: #555;">
+            {% if session.get('lang') == 'kn' %}ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಆರ್ಡರ್ ಮಾಡಿಲ್ಲ.{% else %}You have not placed any orders yet.{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <script>
+        function toggleNotifMenu(id) {
+            var el = document.getElementById(id);
+            if (el) { el.classList.toggle("open"); }
+        }
+    </script>
+</body>
+</html>

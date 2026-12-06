@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if session.get('lang') == 'kn' %}ಲಾಗಿನ್ ಮತ್ತು ಕೆವೈಸಿ (KYC){% else %}Login & KYC - Kalakuteera{% endif %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .login-header { text-align: center; padding: 40px 20px; background: #591C21; color: white; margin-bottom: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .login-header h1 { margin: 0; font-size: 3rem; text-transform: uppercase; letter-spacing: 2px; }
+        .login-header p { font-size: 1.1rem; color: #F4E8D9; margin-top: 10px; }
+        .lang-switch { position: absolute; top: 15px; right: 20px; background: #F4E8D9; padding: 6px 15px; border-radius: 20px; font-weight: 900; }
+        .lang-switch a { color: #591C21; text-decoration: none; }
+        .section-title { color: #591C21; border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-bottom: 20px; }
+        .alert-error { background: #F8D7DA; color: #721C24; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; border-left: 5px solid #dc3545; }
+        .alert-success { background: #D4EDDA; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; border-left: 5px solid #1E5631; }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4e8d9;">
+
+    <div class="lang-switch">
+        <a href="/set_lang/en">EN</a> | <a href="/set_lang/kn">ಕನ್ನಡ</a>
+    </div>
+
+    <div class="login-header">
+        <h1><a href="/" style="color: white; text-decoration: none;">KALAKUTEERA</a></h1>
+        <p>{% if session.get('lang') == 'kn' %}ಗ್ರಾಹಕ ಲಾಗಿನ್, ಕುಶಲಕರ್ಮಿ/ಪೂರೈಕೆದಾರರ KYC ಮತ್ತು OTP ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಕೆ{% else %}Customer Login, Artisan/Supplier KYC Portal & OTP Password Reset{% endif %}</p>
+        <a href="/" class="btn btn-outline" style="color: white; border-color: white; margin-top: 15px; display: inline-block;">🏠 {% if session.get('lang') == 'kn' %}ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ{% else %}Back to Home{% endif %}</a>
+    </div>
+
+<div class="container" style="max-width: 1000px;">
+
+    {% if error %}
+        <div class="alert-error">⚠️ {{ error }}</div>
+    {% endif %}
+    {% if success %}
+        <div class="alert-success">✅ {{ success }}</div>
+    {% endif %}
+
+    <div class="tab-section" style="margin-bottom: 50px;">
+        <h2 class="section-title">🛍️ 1. {% if session.get('lang') == 'kn' %}ಗ್ರಾಹಕ ಲಾಗಿನ್ / ಸೈನ್ ಅಪ್{% else %}Customer Login & Sign Up{% endif %}</h2>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:25px;">
+
+            <div class="form-card" style="border-top: 5px solid #1E5631;">
+                <h3 style="color:#1E5631; margin-bottom:15px; text-align: center;">🛒 {% if session.get('lang') == 'kn' %}ಗ್ರಾಹಕ ಲಾಗಿನ್{% else %}Customer Login{% endif %}</h3>
+                <form action="/login" method="POST">
+                    <input type="hidden" name="action" value="login">
+                    <input type="hidden" name="expected_role" value="customer">
+                    <div class="form-group">
+                        <label>{% if session.get('lang') == 'kn' %}ಇಮೇಲ್ ವಿಳಾಸ ಅಥವಾ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ:{% else %}Email Address OR Mobile Number:{% endif %}</label>
+                        <input type="text" name="identifier" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label>{% if session.get('lang') == 'kn' %}ಪಾಸ್‌ವರ್ಡ್:{% else %}Password:{% endif %}</label>
+                        <input type="password" name="password" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    </div>
+                    <button type="submit" class="btn" style="background: #1E5631; color: white; width:100%; padding:12px; font-size: 1.1rem; margin-top: 10px;">✅ {% if session.get('lang') == 'kn' %}ಗ್ರಾಹಕರಾಗಿ ಲಾಗಿನ್ ಮಾಡಿ{% else %}Login as Customer{% endif %}</button>
+                </form>
+            </div>
+
+            <div class="form-card" style="border-top: 5px solid #8C3216;">
+                <h3 style="color:#8C3216; margin-bottom:15px; text-align: center;">✨ {% if session.get('lang') == 'kn' %}ಹೊಸ ಗ್ರಾಹಕ ನೋಂದಣಿ{% else %}New Customer Sign Up{% endif %}</h3>
+                <form action="/login" method="POST">
+                    <input type="hidden" name="action" value="signup">
+                    <input type="hidden" name="role" value="customer">
+                    <div class="form-group">
+                        <label>{% if session.get('lang') == 'kn' %}ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರು:{% else %}Your Full Name:{% endif %}</label>
+                        <input type="text" name="name" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label>{% if session.get('lang') == 'kn' %}ಇಮೇಲ್ ವಿಳಾಸ:{% else %}Email Address:{% endif %}</label>
+                        <input type="email" name="email" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label>{% if session.get('lang') == 'kn' %}ಮೊಬೈಲ್ ಸಂಖ್ಯೆ:{% else %}Mobile Number:{% endif %}</label>
+                        <input type="text" name="phone" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label>{% if session.get('lang') == 'kn' %}ಪಾಸ್‌ವರ್ಡ್ ರಚಿಸಿ:{% else %}Create Password:{% endif %}</label>
+                        <input type="password" name="password" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    </div>
+                    <button type="submit" class="btn" style="background: #8C3216; color: white; width:100%; padding:12px; font-size: 1.1rem; margin-top: 10px;">➕ {% if session.get('lang') == 'kn' %}ಗ್ರಾಹಕ ಖಾತೆಯನ್ನು ರಚಿಸಿ{% else %}Create Customer Account{% endif %}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-section" style="margin-bottom: 50px;">
+        <h2 class="section-title">🏺 2. {% if session.get('lang') == 'kn' %}ಕುಶಲಕರ್ಮಿ ಮತ್ತು ಪೂರೈಕೆದಾರರ ಖಾತೆ (KYC){% else %}Artisan & Supplier Portal (KYC){% endif %}</h2>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:25px;">
+
+            <div class="form-card" style="border-top: 5px solid #1E5631;">
+                <h3 style="color:#1E5631; margin-bottom:15px; text-align: center;">🏺 {% if session.get('lang') == 'kn' %}ಮಾರಾಟಗಾರರ ಲಾಗಿನ್{% else %}Verified Seller Login{% endif %}</h3>
+                <form action="/login" method="POST">
+                    <input type="hidden" name="action" value="login">
+                    <div class="form-group">
+                        <label>{% if session.get('lang') == 'kn' %}ಮಾರಾಟಗಾರರ ಪಾತ್ರ ಆಯ್ಕೆಮಾಡಿ:{% else %}Logging In As:{% endif %}</label>
+                        <select name="expected_role" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; background: white;">
+                            <option value="artisan">{% if session.get('lang') == 'kn' %}ಕುಶಲಕರ್ಮಿ (Artisan){% else %}Artisan{% endif %}</option>
+                            <option value="supplier">{% if session.get('lang') == 'kn' %}ಪೂರೈಕೆದಾರ (Supplier){% else %}Supplier{% endif %}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>{% if session.get('lang') == 'kn' %}ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಅಥವಾ ಇಮೇಲ್:{% else %}Mobile Number or Email:{% endif %}</label>
+                        <input type="text" name="identifier" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label>{% if session.get('lang') == 'kn' %}ಪಾಸ್‌ವರ್ಡ್:{% else %}Password:{% endif %}</label>
+                        <input type="password" name="password" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    </div>
+                    <button type="submit" class="btn" style="background: #1E5631; color: white; width:100%; padding:12px; font-size: 1.1rem; margin-top: 10px;">✅ {% if session.get('lang') == 'kn' %}ಲಾಗಿನ್ ಮಾಡಿ{% else %}Login to Seller Workspace{% endif %}</button>
+                </form>
+            </div>
+
+            <div class="form-card" style="border-top: 5px solid #8C3216; background: #FAF5EE;">
+                <h3 style="color:#8C3216; margin-bottom:15px; text-align: center;">📋 {% if session.get('lang') == 'kn' %}ಹೊಸ KYC ನೋಂದಣಿ{% else %}New Seller KYC Registration{% endif %}</h3>
+                <form action="/login" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="action" value="signup">
+                    <div class="form-group">
+                        <label>{% if session.get('lang') == 'kn' %}ನೋಂದಾಯಿಸುತ್ತಿರುವುದು:{% else %}Registering As:{% endif %}</label>
+                        <select name="role" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                            <option value="artisan">{% if session.get('lang') == 'kn' %}ಕುಶಲಕರ್ಮಿ (Artisan){% else %}Artisan{% endif %}</option>
+                            <option value="supplier">{% if session.get('lang') == 'kn' %}ಪೂರೈಕೆದಾರ (Supplier){% else %}Supplier{% endif %}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>{% if session.get('lang') == 'kn' %}ಪೂರ್ಣ ಹೆಸರು / ಕಾರ್ಯಾಗಾರದ ಹೆಸರು:{% else %}Full Name / Workshop Name:{% endif %}</label>
+                        <input type="text" name="name" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label>{% if session.get('lang') == 'kn' %}ಮೊಬೈಲ್ ಸಂಖ್ಯೆ:{% else %}Mobile:{% endif %}</label>
+                            <input type="text" name="phone" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>{% if session.get('lang') == 'kn' %}ಜಿಲ್ಲೆ:{% else %}District:{% endif %}</label>
+                            <select name="district" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                                <option value="Mysuru">Mysuru</option>
+                                <option value="Ramanagara">Ramanagara</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>{% if session.get('lang') == 'kn' %}ಪಾಸ್‌ವರ್ಡ್ ರಚಿಸಿ:{% else %}Create Password:{% endif %}</label>
+                        <input type="password" name="password" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    </div>
+
+                    <div class="form-group">
+                        <label>{% if session.get('lang') == 'kn' %}UPI ಐಡಿ ಅಥವಾ ಬ್ಯಾಂಕ್ ಖಾತೆ ವಿವರ (ಕಡ್ಡಾಯ):{% else %}UPI ID or Bank Account / IFSC (Mandatory):{% endif %}</label>
+                        <input type="text" name="payout_info" placeholder="{% if session.get('lang') == 'kn' %}ನಿಮ್ಮ UPI ಅಥವಾ ಬ್ಯಾಂಕ್ ವಿವರ ಬರೆಯಿರಿ{% else %}e.g., artisan@upi or Account / IFSC{% endif %}" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    </div>
+
+                    <div style="background: #fdfbf7; padding: 15px; border: 1px dashed #8C3216; border-radius: 5px; margin-top: 15px;">
+                        <div class="form-group" style="margin-bottom: 12px;">
+                            <label style="font-size: 0.9rem; color: #555; font-weight: bold;">{% if session.get('lang') == 'kn' %}ಪರಿಶೀಲನೆಗಾಗಿ ID ಸಂಖ್ಯೆ ಕಡ್ಡಾಯವಾಗಿದೆ (PAN / ID ಕಾರ್ಡ್):{% else %}Mandatory KYC ID Number (PAN / Artisan ID):{% endif %}</label>
+                            <input type="text" name="email" placeholder="{% if session.get('lang') == 'kn' %}ನಿಮ್ಮ ID ಸಂಖ್ಯೆಯನ್ನು ಇಲ್ಲಿ ನಮೂದಿಸಿ...{% else %}Enter ID Number...{% endif %}" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label style="font-size: 0.9rem; color: #555; font-weight: bold;">{% if session.get('lang') == 'kn' %}ID ಕಾರ್ಡ್ / ಡಾಕ್ಯುಮೆಂಟ್ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ:{% else %}Upload ID Card Photo / Document:{% endif %}</label>
+                            <input type="file" name="kyc_doc" accept="image/*" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; background: white; box-sizing: border-box;">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn" style="background: #8C3216; color: white; width:100%; padding:12px; font-size: 1.1rem; margin-top: 15px;">📋 {% if session.get('lang') == 'kn' %}ಪರಿಶೀಲನೆಗಾಗಿ KYC ಸಲ್ಲಿಸಿ{% else %}Submit KYC for Verification{% endif %}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-section" style="margin-bottom: 50px;">
+        <div class="form-card" style="max-width:500px; margin:0 auto; border-top: 5px solid #591C21;">
+            <h2 style="color:#591C21; margin-bottom:15px; text-align: center;">🔑 3. {% if session.get('lang') == 'kn' %}ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ (OTP){% else %}Change Password (OTP){% endif %}</h2>
+
+            <form action="/login" method="POST">
+                <input type="hidden" name="action" value="reset_password">
+                <div class="form-group">
+                    <label>{% if session.get('lang') == 'kn' %}ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ:{% else %}Registered Mobile Number:{% endif %}</label>
+                    <input type="text" name="phone" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+                <div class="form-group">
+                    <label>{% if session.get('lang') == 'kn' %}OTP ನಮೂದಿಸಿ{% else %}Enter 4-Digit OTP{% endif %} (Demo: <strong>1234</strong>):</label>
+                    <input type="text" name="otp" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+                <div class="form-group">
+                    <label>{% if session.get('lang') == 'kn' %}ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ:{% else %}Enter New Password:{% endif %}</label>
+                    <input type="password" name="new_password" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+                <button type="submit" class="btn" style="background: #591C21; color: white; width:100%; padding:12px; font-size: 1.1rem; margin-top: 10px;">✅ {% if session.get('lang') == 'kn' %}ಪಾಸ್‌ವರ್ಡ್ ನವೀಕರಿಸಿ{% else %}Verify & Update Password{% endif %}</button>
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

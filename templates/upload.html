@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if session.get('lang') == 'kn' %}ಕುಶಲಕರ್ಮಿ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್{% else %}Artisan Dashboard - Kalakuteera{% endif %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .step-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+        .step-pill { padding: 6px 8px; border-radius: 5px; font-size: 0.78rem; font-weight: bold; text-align: center; background: #e8ddd0; color: #5c4d42; }
+        .step-done { background: #1E5631; color: #ffffff; }
+        .notif-wrap { position: relative; display: inline-block; }
+        .notif-btn { background: #8C3216; color: white; border: none; padding: 8px 14px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; cursor: pointer; }
+        .notif-menu { display: none; position: absolute; right: 0; top: 42px; width: 320px; background: white; color: #2B2118; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); padding: 12px; z-index: 999; border: 1px solid #e5d5c3; text-align: left; }
+        .notif-menu.open { display: block; }
+        .notif-item { padding: 8px; border-bottom: 1px solid #f0e6da; font-size: 0.85rem; }
+        .notif-item:last-child { border-bottom: none; }
+        .notif-item a { color: #591C21; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4e8d9;">
+
+    <header style="background: #591C21; color: white; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <h2 style="margin: 0;">
+            {% if session.get('lang') == 'kn' %}ಕಲಾಕುಟೀರ | ಕುಶಲಕರ್ಮಿ{% else %}KALAKUTEERA | Artisan Workspace{% endif %}
+        </h2>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <div style="background: #F4E8D9; padding: 6px 14px; border-radius: 20px; font-weight: 900;">
+                <a href="/set_lang/en" style="color: #591C21; text-decoration: none;">EN</a>
+                <span style="color: #591C21;">|</span>
+                <a href="/set_lang/kn" style="color: #591C21; text-decoration: none;">ಕನ್ನಡ</a>
+            </div>
+            <div class="notif-wrap">
+                <button type="button" class="notif-btn" onclick="toggleNotifMenu('artisanNotifMenu')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -2px; margin-right: 4px;"><path d="M12 2a7 7 0 0 0-7 7v4.29l-1.71 1.71A1 1 0 0 0 4 17h16a1 1 0 0 0 .71-1.71L19 13.29V9a7 7 0 0 0-7-7zm0 20a3 3 0 0 0 2.83-2H9.17A3 3 0 0 0 12 22z"/></svg>
+                    {% if session.get('lang') == 'kn' %}ನವೀಕರಣಗಳು{% else %}Notifications{% endif %} ({{ active_notifications | length }})
+                </button>
+                <div id="artisanNotifMenu" class="notif-menu">
+                    <div style="font-weight: bold; color: #591C21; margin-bottom: 6px;">
+                        {% if session.get('lang') == 'kn' %}ಹೊಸ ಕಚ್ಚಾ ವಸ್ತುಗಳ ಅಪ್‌ಲೋಡ್‌ಗಳು{% else %}New Raw Material Uploads{% endif %}
+                    </div>
+                    {% for n in active_notifications %}
+                    <div class="notif-item">
+                        <a href="{{ n['url'] }}">{{ n['message'] }}</a>
+                    </div>
+                    {% else %}
+                    <div class="notif-item" style="color: #666;">
+                        {% if session.get('lang') == 'kn' %}ಯಾವುದೇ ಹೊಸ ನವೀಕರಣಗಳಿಲ್ಲ.{% else %}No new notifications.{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <a href="/raw_materials" class="btn" style="background: #1E5631; color: white; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-weight: bold;">
+                {% if session.get('lang') == 'kn' %}ಕಚ್ಚಾ ವಸ್ತುಗಳು{% else %}Raw Materials{% endif %}
+            </a>
+            <a href="/gallery" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                {% if session.get('lang') == 'kn' %}ಚಿತ್ರಸಂಪುಟ{% else %}Gallery{% endif %}
+            </a>
+            <a href="/help" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                {% if session.get('lang') == 'kn' %}ಸಹಾಯ{% else %}Help & Support{% endif %}
+            </a>
+            <a href="/" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                {% if session.get('lang') == 'kn' %}ಮುಖಪುಟ{% else %}Home{% endif %}
+            </a>
+            <a href="/logout" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                {% if session.get('lang') == 'kn' %}ಹೊರಗೆ ಹೋಗಿ{% else %}Logout{% endif %}
+            </a>
+        </div>
+    </header>
+
+    <div class="container" style="max-width: 960px; margin-top: 30px; padding-bottom: 40px;">
+
+        <div class="form-card" style="background: white; padding: 24px; border-radius: 10px; border-top: 5px solid #8C3216; margin-bottom: 30px;">
+            <h3 style="margin-top: 0; color: #591C21;">
+                {% if session.get('lang') == 'kn' %}ಹೊಸ ಕರಕುಶಲ ವಸ್ತು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ{% else %}Upload New Craft Item{% endif %}
+            </h3>
+
+            <form action="/dashboard/artisan" method="POST" enctype="multipart/form-data" onsubmit="var b=document.getElementById('publishCraftBtn'); if(b){b.disabled=true;}">
+                <div class="form-group">
+                    <label>{% if session.get('lang') == 'kn' %}ವಸ್ತುವಿನ ಹೆಸರು (ಕನ್ನಡ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಬರೆಯಿರಿ):{% else %}Craft Name (Kannada or English):{% endif %}</label>
+                    <input type="text" name="name" required placeholder="{% if session.get('lang') == 'kn' %}ಉದಾ: ಮೈಸೂರು ರೇಷ್ಮೆ ಸೀರೆ{% else %}e.g., Mysuru Silk Saree{% endif %}" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+
+                <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+                    <div class="form-group" style="flex: 1; min-width: 200px;">
+                        <label>{% if session.get('lang') == 'kn' %}ಕರಕುಶಲ ವಿಧ ಆಯ್ಕೆಮಾಡಿ:{% else %}Select Craft Type:{% endif %}</label>
+                        <select name="craft_type" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                            <option value="Saree">{% if session.get('lang') == 'kn' %}ಸೀರೆ (Saree){% else %}Saree{% endif %}</option>
+                            <option value="Toy">{% if session.get('lang') == 'kn' %}ಆಟಿಕೆ (Toy){% else %}Toy{% endif %}</option>
+                            <option value="Pottery">{% if session.get('lang') == 'kn' %}ಮಡಿಕೆ / ಮಣ್ಣಿನ ಕಲೆ (Pottery){% else %}Pottery{% endif %}</option>
+                            <option value="Basket">{% if session.get('lang') == 'kn' %}ಬುಟ್ಟಿ (Basket){% else %}Basket{% endif %}</option>
+                            <option value="Handicraft">{% if session.get('lang') == 'kn' %}ಇತರೆ ಕರಕುಶಲ (Handicraft){% else %}Handicraft{% endif %}</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="flex: 1; min-width: 180px;">
+                        <label>{% if session.get('lang') == 'kn' %}ಜಿಲ್ಲೆ:{% else %}District:{% endif %}</label>
+                        <select name="district" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                            <option value="Mysuru">{% if session.get('lang') == 'kn' %}ಮೈಸೂರು (Mysuru){% else %}Mysuru{% endif %}</option>
+                            <option value="Ramanagara">{% if session.get('lang') == 'kn' %}ರಾಮನಗರ (Ramanagara){% else %}Ramanagara{% endif %}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+                    <div class="form-group" style="flex: 1; min-width: 150px;">
+                        <label>{% if session.get('lang') == 'kn' %}ಮೂಲ ಬೆಲೆ (₹):{% else %}Base Price (₹):{% endif %}</label>
+                        <input type="number" name="price" min="1" step="any" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    </div>
+
+                    <div class="form-group" style="flex: 1; min-width: 160px;">
+                        <label>{% if session.get('lang') == 'kn' %}ಘಟಕ / ಯೂನಿಟ್:{% else %}Unit:{% endif %}</label>
+                        <select name="unit" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                            <option value="piece">{% if session.get('lang') == 'kn' %}ನಗ (piece){% else %}piece{% endif %}</option>
+                            <option value="kg">{% if session.get('lang') == 'kn' %}ಕೆಜಿ (kg){% else %}kg{% endif %}</option>
+                            <option value="set">{% if session.get('lang') == 'kn' %}ಸೆಟ್ (set){% else %}set{% endif %}</option>
+                            <option value="meter">{% if session.get('lang') == 'kn' %}ಮೀಟರ್ (meter){% else %}meter{% endif %}</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="flex: 1; min-width: 150px;">
+                        <label>{% if session.get('lang') == 'kn' %}ದಾಸ್ತಾನು ಸಂಖ್ಯೆ (ಒಂದೇ ಪಟ್ಟಿ):{% else %}Stock Quantity (Single Listing):{% endif %}</label>
+                        <input type="number" name="stock" min="1" value="1" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>{% if session.get('lang') == 'kn' %}ವಸ್ತುವಿನ ಫೋಟೋ:{% else %}Craft Photo:{% endif %}</label>
+                    <input type="file" name="photo" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; background: white;">
+                </div>
+
+                <button id="publishCraftBtn" type="submit" class="btn" style="background: #1E5631; color: white; padding: 12px 24px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                    {% if session.get('lang') == 'kn' %}ವಸ್ತು ಪ್ರಕಟಿಸಿ{% else %}Publish Craft Item{% endif %}
+                </button>
+            </form>
+        </div>
+
+        <div class="form-card" style="background: white; padding: 24px; border-radius: 10px; border-top: 5px solid #1E5631; margin-bottom: 30px;">
+            <h3 style="margin-top: 0; color: #1E5631;">
+                {% if session.get('lang') == 'kn' %}ನನ್ನ ಕಚ್ಚಾ ವಸ್ತುಗಳ ಆರ್ಡರ್‌ಗಳು (ಲೈವ್ ಟ್ರ್ಯಾಕಿಂಗ್){% else %}My Raw Material Orders (Live Supplier Tracking){% endif %}
+            </h3>
+            {% for m in material_orders %}
+            {% set step = status_to_step(m['order_status']) %}
+            <div style="border: 1px solid #d5e3d8; padding: 14px; border-radius: 8px; margin-bottom: 12px; background: #f5faf6;">
+                <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                    <strong>{{ m['product_name'] }} (x{{ m['quantity'] }})</strong>
+                    <span style="font-weight: 900; color: #1E5631;">₹{{ m['total_price'] }}</span>
+                </div>
+                <p style="margin: 6px 0 4px 0; color: #444; font-size: 0.95rem;">
+                    <strong>{% if session.get('lang') == 'kn' %}ಪೂರೈಕೆದಾರರು:{% else %}Supplier:{% endif %}</strong> {{ m['seller_name'] }} ({{ m['district'] }}) |
+                    <strong>{% if session.get('lang') == 'kn' %}ಪಾವತಿ:{% else %}Payment:{% endif %}</strong> {{ m['payment_status'] }}
+                </p>
+                <p style="margin: 4px 0 8px 0; color: #591C21; font-weight: bold;">
+                    📦 {% if session.get('lang') == 'kn' %}ಪ್ರಸ್ತುತ ಸ್ಥಿತಿ:{% else %}Live Delivery Status:{% endif %} {{ m['order_status'] }}
+                </p>
+                <div class="step-bar">
+                    <div class="step-pill {% if step >= 1 %}step-done{% endif %}">1. Preparing</div>
+                    <div class="step-pill {% if step >= 2 %}step-done{% endif %}">2. Post Office</div>
+                    <div class="step-pill {% if step >= 3 %}step-done{% endif %}">3. Arriving Tomorrow</div>
+                    <div class="step-pill {% if step >= 4 %}step-done{% endif %}">4. Delivered & Settled</div>
+                </div>
+                <a href="/receipt/{{ m['id'] }}" style="background: #591C21; color: white; text-decoration: none; padding: 6px 12px; border-radius: 5px; font-size: 0.88rem; font-weight: bold; display: inline-block; margin-top: 4px;">
+                    {% if session.get('lang') == 'kn' %}ರಶೀದಿ ನೋಡಿ{% else %}View Receipt{% endif %}
+                </a>
+            </div>
+            {% else %}
+            <p style="color: #666;">
+                {% if session.get('lang') == 'kn' %}ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಕಚ್ಚಾ ವಸ್ತುಗಳನ್ನು ಆರ್ಡರ್ ಮಾಡಿಲ್ಲ.{% else %}No raw material orders placed yet.{% endif %}
+            </p>
+            {% endfor %}
+        </div>
+
+        <div class="form-card" style="background: white; padding: 24px; border-radius: 10px; border-top: 5px solid #591C21;">
+            <h3 style="margin-top: 0; color: #591C21;">
+                {% if session.get('lang') == 'kn' %}ಬಂದ ಆರ್ಡರ್‌ಗಳು ಮತ್ತು ಡೆಲಿವರಿ ಸ್ಥಿತಿ{% else %}Received Customer Orders & Delivery Updates{% endif %}
+            </h3>
+            {% for o in orders %}
+            {% set step = status_to_step(o['order_status']) %}
+            <div style="border: 1px solid #e5d5c3; padding: 14px; border-radius: 8px; margin-bottom: 12px; background: #faf5ee;">
+                <div style="margin-bottom: 6px;">
+                    <strong>{{ o['product_name'] }}</strong> —
+                    {% if session.get('lang') == 'kn' %}
+                        ಸಂಖ್ಯೆ: {{ o['quantity'] }} | ಪಾವತಿಸಬೇಕಾದ ಮೊತ್ತ: ₹{{ o['seller_payout'] }} | ಸ್ಥಿತಿ: <strong>{{ o['order_status'] }}</strong>
+                    {% else %}
+                        Qty: {{ o['quantity'] }} | Payout: ₹{{ o['seller_payout'] }} | Status: <strong>{{ o['order_status'] }}</strong>
+                    {% endif %}
+                </div>
+                {% if o['delivery_address'] %}
+                <div style="font-size: 0.88rem; color: #555; margin-bottom: 8px;">
+                    <strong>Ship To:</strong> {{ o['delivery_address'] }}{% if o['pincode'] %} - {{ o['pincode'] }}{% endif %}
+                </div>
+                {% endif %}
+                <div class="step-bar">
+                    <div class="step-pill {% if step >= 1 %}step-done{% endif %}">1. Preparing</div>
+                    <div class="step-pill {% if step >= 2 %}step-done{% endif %}">2. Post Office</div>
+                    <div class="step-pill {% if step >= 3 %}step-done{% endif %}">3. Arriving Tomorrow</div>
+                    <div class="step-pill {% if step >= 4 %}step-done{% endif %}">4. Delivered & Settled</div>
+                </div>
+                <form action="/update_order_status/{{ o['id'] }}" method="POST" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px;">
+                    <select name="order_status" style="padding: 8px; border: 1px solid #bbb; border-radius: 5px; background: white;">
+                        <option value="Payment Completed - Preparing Item" {% if o['order_status'] == 'Payment Completed - Preparing Item' %}selected{% endif %}>
+                            {% if session.get('lang') == 'kn' %}ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ (Preparing Item){% else %}Preparing Item{% endif %}
+                        </option>
+                        <option value="Sent to Nearby Post Office" {% if o['order_status'] == 'Sent to Nearby Post Office' %}selected{% endif %}>
+                            {% if session.get('lang') == 'kn' %}ಹತ್ತಿರದ ಅಂಚೆ ಕಚೇರಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ (Sent to Nearby Post Office){% else %}Sent to Nearby Post Office{% endif %}
+                        </option>
+                        <option value="Arriving Tomorrow" {% if o['order_status'] == 'Arriving Tomorrow' %}selected{% endif %}>
+                            {% if session.get('lang') == 'kn' %}ನಾಳೆ ತಲುಪಲಿದೆ (Arriving Tomorrow){% else %}Arriving Tomorrow{% endif %}
+                        </option>
+                        <option value="Dispatched & Delivered to Seller Payout" {% if o['order_status'] == 'Dispatched & Delivered to Seller Payout' %}selected{% endif %}>
+                            {% if session.get('lang') == 'kn' %}ತಲುಪಿಸಲಾಗಿದೆ ಮತ್ತು ಪಾವತಿ ಪೂರ್ಣ (Delivered & Settled){% else %}Dispatched & Delivered to Seller Payout{% endif %}
+                        </option>
+                    </select>
+                    <button type="submit" style="background: #8C3216; color: white; border: none; padding: 8px 14px; border-radius: 5px; font-weight: bold; cursor: pointer;">
+                        {% if session.get('lang') == 'kn' %}ಸ್ಥಿತಿ ನವೀಕರಿಸಿ{% else %}Update Status{% endif %}
+                    </button>
+                </form>
+            </div>
+            {% else %}
+            <p style="color: #666;">
+                {% if session.get('lang') == 'kn' %}ಇನ್ನೂ ಯಾವುದೇ ಆರ್ಡರ್‌ಗಳು ಬಂದಿಲ್ಲ.{% else %}No orders received yet.{% endif %}
+            </p>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <script>
+        function toggleNotifMenu(id) {
+            var el = document.getElementById(id);
+            if (el) { el.classList.toggle("open"); }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if session.get('lang') == 'kn' %}ಸಹಾಯ ಕೇಂದ್ರ{% else %}Help Center{% endif %} - KALAKUTEERA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .help-header {
+            background: #591C21;
+            color: white;
+            padding: 24px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .guide-card {
+            background: #FFFFFF;
+            max-width: 760px;
+            margin: 26px auto;
+            padding: 28px 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+        }
+        .guide-title {
+            margin-top: 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 1.25rem;
+        }
+        .step-item {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            margin-top: 18px;
+        }
+        .step-badge {
+            min-width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+        }
+        .step-content h4 {
+            margin: 0 0 5px 0;
+            color: #2B2118;
+            font-size: 1.02rem;
+        }
+        .step-content p {
+            margin: 0;
+            color: #555;
+            line-height: 1.55;
+            font-size: 0.94rem;
+        }
+        .highlight-box {
+            margin-top: 8px;
+            padding: 12px 14px;
+            border: 1px dashed #8C3216;
+            background: #FDF8F3;
+            border-radius: 8px;
+            color: #4A2C22;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4e8d9;">
+
+    <header class="help-header">
+        <div>
+            <h2 style="margin: 0; letter-spacing: 1.5px;">
+                {% if session.get('lang') == 'kn' %}ಕಲಾಕುಟೀರ | ಸಹಾಯ ಕೇಂದ್ರ{% else %}KALAKUTEERA | Help & User Guide{% endif %}
+            </h2>
+            <p style="margin: 4px 0 0 0; color: #F4E8D9; font-size: 0.92rem;">
+                {% if session.get('lang') == 'kn' %}ಕುಶಲಕರ್ಮಿಗಳು, ಪೂರೈಕೆದಾರರು ಮತ್ತು ಗ್ರಾಹಕರಿಗೆ ಸಂಪೂರ್ಣ ಮಾರ್ಗದರ್ಶಿ{% else %}Complete Step-by-Step Guide for Artisans, Suppliers & Customers{% endif %}
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <div style="background: #F4E8D9; padding: 6px 14px; border-radius: 20px; font-weight: 900;">
+                <a href="/set_lang/en" style="color: #591C21; text-decoration: none;">EN</a>
+                <span style="color: #591C21;">|</span>
+                <a href="/set_lang/kn" style="color: #591C21; text-decoration: none;">ಕನ್ನಡ</a>
+            </div>
+            <a href="/gallery" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                {% if session.get('lang') == 'kn' %}ಚಿತ್ರಸಂಪುಟ{% else %}Gallery{% endif %}
+            </a>
+            {% if session.get('user_id') or session.get('role') == 'admin' %}
+                <a href="/dashboard" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                    {% if session.get('lang') == 'kn' %}ಮಾಹಿತಿ ಫಲಕ{% else %}Dashboard{% endif %}
+                </a>
+            {% else %}
+                <a href="/login" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                    {% if session.get('lang') == 'kn' %}ಪ್ರವೇಶ / ನೋಂದಣಿ{% else %}Login / Sign Up{% endif %}
+                </a>
+            {% endif %}
+            <a href="/" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                {% if session.get('lang') == 'kn' %}ಮುಖಪುಟ{% else %}Home{% endif %}
+            </a>
+        </div>
+    </header>
+
+    <div class="container" style="padding: 10px 16px 50px 16px;">
+
+        <!-- 1. COMPLETE GUIDE FOR ARTISANS -->
+        <div class="guide-card" style="border-left: 5px solid #8C3216;">
+            <h3 class="guide-title" style="color: #8C3216;">
+                🏺 {% if session.get('lang') == 'kn' %}ಕುಶಲಕರ್ಮಿಗಳಿಗೆ ಸಂಪೂರ್ಣ ಮಾರ್ಗದರ್ಶಿ (A to Z){% else %}Complete Guide for Artisans (A to Z){% endif %}
+            </h3>
+
+            <div class="step-item">
+                <div class="step-badge" style="background: #8C3216;">1</div>
+                <div class="step-content">
+                    <h4>{% if session.get('lang') == 'kn' %}KYC ನೋಂದಣಿ ಮತ್ತು ಅಂಗಡಿ ಪ್ರವೇಶ (Login){% else %}KYC Registration & Opening Your Shop (Login){% endif %}</h4>
+                    <p>{% if session.get('lang') == 'kn' %}'Login / Sign Up' ಕ್ಲಿಕ್ ಮಾಡಿ, Artisan ಆಯ್ಕೆಮಾಡಿ, ನಿಮ್ಮ KYC ID, ದಾಖಲೆ ಮತ್ತು UPI/ಬ್ಯಾಂಕ್ ವಿವರ ಸಲ್ಲಿಸಿ. ನಿರ್ವಾಹಕರು (Admin) ಅನುಮೋದಿಸಿದ ನಂತರ 'Verified Seller Login' ಮೂಲಕ ಲಾಗಿನ್ ಆಗಿ.{% else %}Click 'Login / Sign Up', submit your Artisan KYC ID, document photo, and UPI/Bank details. Once approved by Admin, log in through 'Verified Seller Login' (selecting Artisan).{% endif %}</p>
+                </div>
+            </div>
+
+            <div class="step-item">
+                <div class="step-badge" style="background: #8C3216;">2</div>
+                <div class="step-content">
+                    <h4>{% if session.get('lang') == 'kn' %}ಕರಕುಶಲ ವಸ್ತುಗಳನ್ನು ಅಂಗಡಿಗೆ ಸೇರಿಸುವುದು{% else %}Adding Your Crafts to the Marketplace{% endif %}</h4>
+                    <p>{% if session.get('lang') == 'kn' %}ವಸ್ತುವಿನ ಹೆಸರು (ಕನ್ನಡ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ), ಪ್ರಕಾರ, ಜಿಲ್ಲೆ (ಮೈಸೂರು / ರಾಮನಗರ), ಮೂಲ ಬೆಲೆ, ಒಟ್ಟು ದಾಸ್ತಾನು ಸಂಖ್ಯೆ (Stock) ಮತ್ತು ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ 'Publish Craft Item' ಒತ್ತಿ. ಒಂದೇ ಕಾರ್ಡ್‌ನಲ್ಲಿ ಪೂರ್ಣ ದಾಸ್ತಾನು ತೋರಿಸಲಾಗುತ್ತದೆ.{% else %}Enter your craft name (Kannada or English), craft type, district (Mysuru or Ramanagara), base price, total stock quantity (shown as a single listing card), and photo, then click 'Publish Craft Item'.{% endif %}</p>
+                </div>
+            </div>
+
+            <div class="step-item">
+                <div class="step-badge" style="background: #8C3216;">3</div>
+                <div class="step-content">
+                    <h4>{% if session.get('lang') == 'kn' %}ಪೂರೈಕೆದಾರರಿಂದ ಕಚ್ಚಾ ವಸ್ತುಗಳನ್ನು ಖರೀದಿಸುವುದು{% else %}Ordering Raw Materials from Suppliers{% endif %}</h4>
+                    <p>{% if session.get('lang') == 'kn' %}ಮೇಲಿನ 'Raw Materials' ಬಟನ್ ಅಥವಾ 'Notifications' ಗಂಟೆ ಐಕಾನ್ ಕ್ಲಿಕ್ ಮಾಡಿ ಹೊಸ ಕಚ್ಚಾ ವಸ್ತುಗಳನ್ನು ನೋಡಿ. ಆರ್ಡರ್ ಮಾಡಿದ ನಂತರ ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನ 'My Raw Material Orders' ವಿಭಾಗದಲ್ಲಿ 4 ಹಂತಗಳ ಲೈವ್ ಟ್ರ್ಯಾಕಿಂಗ್ ಕಾಣಿಸುತ್ತದೆ.{% else %}Click 'Raw Materials' in the top bar or check the 'Notifications' bell icon for newly uploaded materials. Once ordered, track your incoming package live under 'My Raw Material Orders' on your dashboard.{% endif %}</p>
+                </div>
+            </div>
+
+            <div class="step-item">
+                <div class="step-badge" style="background: #8C3216;">4</div>
+                <div class="step-content">
+                    <h4>{% if session.get('lang') == 'kn' %}ವಸ್ತು ಕಳುಹಿಸುವುದು ಮತ್ತು ಹಣ ಪಡೆಯುವುದು{% else %}Updating Live Tracking & Getting Paid{% endif %}</h4>
+                    <div class="highlight-box">
+                        {% if session.get('lang') == 'kn' %}
+                            ವಸ್ತುವನ್ನು ಪ್ಯಾಕ್ ಮಾಡಿ ಕಳುಹಿಸಿದಂತೆ 'Received Customer Orders' ಕೆಳಗಿನ ಸ್ಥಿತಿ ಪಟ್ಟಿಯಲ್ಲಿ (<strong>Preparing Item → Sent to Nearby Post Office → Arriving Tomorrow → Dispatched & Delivered to Seller Payout</strong>) ಆಯ್ಕೆಮಾಡಿ <strong>'Update Status'</strong> ಒತ್ತಿ. ತಲುಪಿಸಿದ ಹಂತ ಆಯ್ಕೆಮಾಡಿದ ತಕ್ಷಣ ಎಸ್ಕ್ರೋ ಹಣ ನಿಮ್ಮ ಖಾತೆಗೆ ಇತ್ಯರ್ಥವಾಗುತ್ತದೆ!
+                        {% else %}
+                            Pack the item securely and update the live status dropdown under 'Received Customer Orders' (<strong>Preparing Item → Sent to Nearby Post Office → Arriving Tomorrow → Dispatched & Delivered to Seller Payout</strong>) and click <strong>'Update Status'</strong>. Selecting the final delivered step settles your escrow payout!
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-item">
+                <div class="step-badge" style="background: #8C3216;">5</div>
+                <div class="step-content">
+                    <h4>{% if session.get('lang') == 'kn' %}ಖಾತೆಯಿಂದ ಹೊರಬರುವುದು (Logout){% else %}Closing Your Workspace (Logout){% endif %}</h4>
+                    <p>{% if session.get('lang') == 'kn' %}ಕೆಲಸ ಮುಗಿದ ನಂತರ ಮೇಲಿನ 'Logout' ಬಟನ್ ಒತ್ತಿ ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಮುಚ್ಚಿ.{% else %}When finished, click 'Logout' at the top right so your seller workspace stays protected.{% endif %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. COMPLETE GUIDE FOR RAW MATERIAL SUPPLIERS -->
+        <div class="guide-card" style="border-left: 5px solid #D97724;">
+            <h3 class="guide-title" style="color: #B45309;">
+                🪵 {% if session.get('lang') == 'kn' %}ಕಚ್ಚಾ ವಸ್ತು ಪೂರೈಕೆದಾರರಿಗೆ ಸಂಪೂರ್ಣ ಮಾರ್ಗದರ್ಶಿ{% else %}Complete Guide for Raw Material Suppliers{% endif %}
+            </h3>
+
+            <div class="step-item">
+                <div class="step-badge" style="background: #D97724;">1</div>
+                <div class="step-content">
+                    <h4>{% if session.get('lang') == 'kn' %}KYC ಅನುಮೋದನೆ ಮತ್ತು ಕಚ್ಚಾ ವಸ್ತು ಅಪ್‌ಲೋಡ್{% else %}KYC Approval & Uploading Raw Materials{% endif %}</h4>
+                    <p>{% if session.get('lang') == 'kn' %}Admin ಅನುಮೋದನೆಯ ನಂತರ Supplier ಪಾತ್ರ ಆಯ್ಕೆಮಾಡಿ ಲಾಗಿನ್ ಆಗಿ. ಬಿದಿರು, ರೇಷ್ಮೆ ನೂಲು, ಮಣ್ಣು ಅಥವಾ ಅರಗು ಆಯ್ಕೆಮಾಡಿ, ಬೆಲೆ ಮತ್ತು ದಾಸ್ತಾನು (ಉದಾ: 50 kg) ನಮೂದಿಸಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ. ಕುಶಲಕರ್ಮಿಗಳಿಗೆ ತಕ್ಷಣ ನೋಟಿಫಿಕೇಶನ್ ಹೋಗುತ್ತದೆ.{% else %}Log in as Supplier after Admin KYC verification. Select your material category (Bamboo, Silk Yarn, Clay, Lac & Wood, Natural Dye), enter price, unit, and available stock (e.g., 50 kg), and publish. Artisans receive an instant notification.{% endif %}</p>
+                </div>
+            </div>
+
+            <div class="step-item">
+                <div class="step-badge" style="background: #D97724;">2</div>
+                <div class="step-content">
+                    <h4>{% if session.get('lang') == 'kn' %}ಕುಶಲಕರ್ಮಿಗಳಿಗೆ ವಸ್ತು ತಲುಪಿಸುವುದು ಮತ್ತು ಸ್ಥಿತಿ ನವೀಕರಿಸುವುದು{% else %}Shipping Materials to Artisans & Updating Status{% endif %}</h4>
+                    <p>{% if session.get('lang') == 'kn' %}ಕುಶಲಕರ್ಮಿಯು ಆರ್ಡರ್ ಮಾಡಿದಾಗ ಅವರ ವಿಳಾಸ ಮತ್ತು ಪಿನ್‌ಕೋಡ್ ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ. ಪ್ಯಾಕೇಜ್ ಕಳುಹಿಸಿದಂತೆ ಸ್ಥಿತಿ ಪಟ್ಟಿಯನ್ನು ಬದಲಾಯಿಸಿ 'Update Status' ಕ್ಲಿಕ್ ಮಾಡಿ.{% else %}When an artisan orders materials, their delivery address and pincode appear under 'Received Orders'. Ship the package to their workshop and advance the status dropdown using 'Update Status' until 'Dispatched & Delivered to Seller Payout'.{% endif %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. COMPLETE GUIDE FOR CUSTOMERS -->
+        <div class="guide-card" style="border-left: 5px solid #1E5631;">
+            <h3 class="guide-title" style="color: #1E5631;">
+                🛍️ {% if session.get('lang') == 'kn' %}ಗ್ರಾಹಕರಿಗೆ ಸಂಪೂರ್ಣ ಮಾರ್ಗದರ್ಶಿ{% else %}Complete Guide for Customers{% endif %}
+            </h3>
+
+            <div class="step-item">
+                <div class="step-badge" style="background: #1E5631;">1</div>
+                <div class="step-content">
+                    <h4>{% if session.get('lang') == 'kn' %}ಕರಕುಶಲ ವಸ್ತುಗಳನ್ನು ಹುಡುಕುವುದು ಮತ್ತು ಖರೀದಿಸುವುದು{% else %}Browsing & Ordering Authentic Crafts{% endif %}</h4>
+                    <p>{% if session.get('lang') == 'kn' %}ಮುಖಪುಟದಲ್ಲಿ ಮೈಸೂರು ಅಥವಾ ರಾಮನಗರ ಪ್ರದೇಶದ ಪ್ರಕಾರ ಹುಡುಕಿ, ವಸ್ತುವನ್ನು ಆಯ್ಕೆಮಾಡಿ, ಸಂಖ್ಯೆ ಮತ್ತು ವಿಳಾಸ ನಮೂದಿಸಿ 'Proceed to Secure Checkout' ಒತ್ತಿ.{% else %}Filter crafts by Mysuru or Ramanagara on the home page, open any item, enter quantity, delivery address, and pincode, and click 'Proceed to Secure Checkout'.{% endif %}</p>
+                </div>
+            </div>
+
+            <div class="step-item">
+                <div class="step-badge" style="background: #1E5631;">2</div>
+                <div class="step-content">
+                    <h4>{% if session.get('lang') == 'kn' %}ಸುರಕ್ಷಿತ ಪಾವತಿ (UPI QR / COD) ಮತ್ತು ಲೈವ್ ಟ್ರ್ಯಾಕಿಂಗ್{% else %}Secure Payment (UPI QR / COD) & Live Tracking{% endif %}</h4>
+                    <p>{% if session.get('lang') == 'kn' %}UPI QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ Cash on Delivery ಆಯ್ಕೆಮಾಡಿ ಅಧಿಕೃತ ರಸೀದಿ ಪಡೆಯಿರಿ. ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ 4 ಹಂತಗಳ ಲೈವ್ ಡೆಲಿವರಿ ಪ್ರಗತಿಯನ್ನು ಮತ್ತು 'Notifications' ಬಟನ್‌ನಲ್ಲಿ ಹೊಸ ಕರಕುಶಲ ಅಪ್‌ಲೋಡ್‌ಗಳನ್ನು ನೋಡಬಹುದು.{% else %}Pay via scannable UPI QR Code, Card, Net Banking, or Cash on Delivery to generate your printable receipt. Track your delivery live across all 4 stages on your Customer Dashboard and check 'Notifications' for new artisan uploads.{% endif %}</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

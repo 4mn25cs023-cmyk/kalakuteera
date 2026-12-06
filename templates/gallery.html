@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if session.get('lang') == 'kn' %}ಚಿತ್ರಸಂಪುಟ - ಕಲಾಕುಟೀರ{% else %}Gallery - Kalakuteera{% endif %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; padding: 20px 0; }
+        .gallery-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #eee; }
+        .gallery-image { width: 100%; height: 250px; object-fit: cover; border-bottom: 3px solid #8C3216; }
+        .gallery-caption { padding: 15px; background: #FAF5EE; color: #444; font-size: 1.05rem; line-height: 1.5; font-weight: 500; text-align: center; }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4e8d9;">
+
+    <header style="position: relative; overflow: hidden; height: 180px; display: flex; align-items: center; justify-content: center; text-align: center;">
+        <img src="{{ url_for('static', filename='images.jpeg') }}" alt="Mysuru Palace" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0.5;">
+        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(89,28,33,0.8), rgba(140,50,22,0.7)); z-index: 2;"></div>
+        <div style="position: relative; z-index: 3;">
+            <h1 style="margin: 0; font-size: 3.5rem; font-weight: 900; text-transform: uppercase; text-shadow: 2px 2px 8px rgba(0,0,0,0.8);">
+                <a href="/" style="color: white; text-decoration: none;">
+                    {% if session.get('lang') == 'kn' %}ಕಲಾಕುಟೀರ{% else %}KALAKUTEERA{% endif %}
+                </a>
+            </h1>
+        </div>
+    </header>
+
+    <div style="background: #591C21; padding: 15px; display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+        <div style="background: #F4E8D9; padding: 6px 15px; border-radius: 20px; font-weight: 900;">
+            <a href="/set_lang/en" style="color: #591C21; text-decoration: none;">EN</a> <span style="color: #591C21;">|</span> <a href="/set_lang/kn" style="color: #591C21; text-decoration: none;">ಕನ್ನಡ</a>
+        </div>
+        <a href="/" class="btn btn-outline" style="color: white; border-color: white;">🏠 {% if session.get('lang') == 'kn' %}ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ{% else %}Back to Home{% endif %}</a>
+    </div>
+
+<div class="container" style="margin-top: 40px; max-width: 1000px;">
+
+    <h2 style="color:#591C21; text-align: center; margin-bottom: 30px; font-size: 2rem;">
+        📸 {% if session.get('lang') == 'kn' %}ಕುಶಲಕರ್ಮಿಗಳ ಜೊತೆ ನಮ್ಮ ತಂಡದ ಪ್ರಯಾಣ{% else %}Our Team's Journey with Artisans{% endif %}
+    </h2>
+
+    <div class="gallery-grid">
+        <div class="gallery-card">
+            <img src="{{ url_for('static', filename='field_visits/visits.1.jpeg') }}" alt="Field Visit 1" class="gallery-image">
+            <div class="gallery-caption">
+                {% if session.get('lang') == 'kn' %}
+                    ಸ್ಥಳೀಯ ಕುಶಲಕರ್ಮಿಗಳೊಂದಿಗೆ ಕ್ಷೇತ್ರ ಭೇಟಿ ಮತ್ತು ಮಾತುಕತೆ.
+                {% else %}
+                    Field visit and interaction with local craftspeople.
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="gallery-card">
+            <img src="{{ url_for('static', filename='field_visits/visits.2.jpeg') }}" alt="Field Visit 2" class="gallery-image">
+            <div class="gallery-caption">
+                {% if session.get('lang') == 'kn' %}
+                    ಕರಕುಶಲ ತಯಾರಿಕೆ ಮತ್ತು ಕಚ್ಚಾ ವಸ್ತುಗಳ ಬಳಕೆಯ ಅವಲೋಕನ.
+                {% else %}
+                    Observing craft making and day-to-day raw material usage.
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="gallery-card">
+            <img src="{{ url_for('static', filename='field_visits/visits.3.jpeg') }}" alt="Team Visit to Basket Weavers" class="gallery-image">
+            <div class="gallery-caption">
+                {% if session.get('lang') == 'kn' %}
+                    ಮೈಸೂರಿನ ಲಕ್ಷ್ಮೀಪುರಂನಲ್ಲಿ ಬಿದಿರು ಬುಟ್ಟಿ ನೇಯುವವರೊಂದಿಗೆ ನಮ್ಮ ತಂಡದ ಭೇಟಿ.
+                {% else %}
+                    Team visit with bamboo basket weavers in Lakshmipuram, Mysuru.
+                {% endif %}
+            </div>
+        </div>
+
+        {% for photo in photos %}
+        <div class="gallery-card">
+            <img src="{{ url_for('static', filename='uploads/' + photo['image_file']) }}" alt="Gallery Image" class="gallery-image">
+            <div class="gallery-caption">
+                {{ photo['description'] }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+</body>
+</html>

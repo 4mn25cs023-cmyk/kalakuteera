@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if session.get('lang') == 'kn' %}ಸಹಾಯಕ - ಕಲಾಕುಟೀರ{% else %}Command Helper - Kalakuteera{% endif %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4e8d9;">
+    <div style="text-align: right; padding: 5px 20px; background: #f4e8d9; border-bottom: 1px solid #ddd;">
+        <a href="/set_lang/en" style="margin-right:10px; color:#8C3216; text-decoration:none; font-weight:bold;">English</a> |
+        <a href="/set_lang/kn" style="margin-left:10px; color:#8C3216; text-decoration:none; font-weight:bold;">ಕನ್ನಡ</a>
+    </div>
+
+    <header>
+        <div>
+            <h1><a href="/">🏺 Kalakuteera (ಕಲಾಕುಟೀರ)</a></h1>
+            <p>
+                {% if session.get('lang') == 'kn' %}
+                    ತ್ವರಿತ ಸಂಚರಣೆ ಮತ್ತು ಆಜ್ಞಾ ಸಹಾಯಕ
+                {% else %}
+                    Quick Navigation & Command Helper
+                {% endif %}
+            </p>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="btn btn-outline">
+                ← {% if session.get('lang') == 'kn' %}ಹಿಂದಕ್ಕೆ{% else %}Back to Shop{% endif %}
+            </a>
+        </div>
+    </header>
+
+    <div class="container" style="max-width: 680px; margin-top: 30px;">
+        <div class="form-card" style="border-top: 5px solid #8C3216;">
+            <h2 style="color:#591C21; margin-bottom:10px;">
+                🧭 {% if session.get('lang') == 'kn' %}ಕಲಾಕುಟೀರ ಸಹಾಯಕ{% else %}Kalakuteera Command Helper{% endif %}
+            </h2>
+            <p style="color:#555; margin-bottom:20px;">
+                {% if session.get('lang') == 'kn' %}
+                    ನೀವು ಹೋಗಬೇಕಾದ ಪುಟದ ಹೆಸರನ್ನು (ಇಂಗ್ಲಿಷ್ ಅಥವಾ ಕನ್ನಡದಲ್ಲಿ) ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಕೆಳಗಿನ ಗುಂಡಿಗಳನ್ನು ಬಳಸಿ.
+                {% else %}
+                    Type where you want to go (in English or Kannada) or use the quick action buttons below.
+                {% endif %}
+            </p>
+
+            {% if reply_message %}
+                <div style="background:#FAF5EE; border:1px solid #E5D5C3; color:#591C21; padding:12px 16px; border-radius:8px; margin-bottom:18px; font-weight:600;">
+                    {{ reply_message }}
+                </div>
+            {% endif %}
+
+            <form action="/process_voice" method="POST">
+                <div class="form-group">
+                    <label>
+                        {% if session.get('lang') == 'kn' %}ನಿಮ್ಮ ಸೂಚನೆ:{% else %}Enter Command:{% endif %}
+                    </label>
+                    <input type="text" name="command" placeholder="{% if session.get('lang') == 'kn' %}ಉದಾ: ಖರೀದಿ, ಮಾರಾಟ, ಪ್ರವೇಶ, ಮಾಹಿತಿ ಫಲಕ{% else %}e.g., buy, sell, login, dashboard{% endif %}" required>
+                </div>
+                <button type="submit" class="btn btn-green" style="width:100%; padding:12px;">
+                    ➤ {% if session.get('lang') == 'kn' %}ಮುಂದುವರಿಯಿರಿ{% else %}Go to Section{% endif %}
+                </button>
+            </form>
+
+            <hr style="border:0; border-top:1px solid #E5D5C3; margin:24px 0;">
+
+            <p style="font-weight:600; color:#591C21; margin-bottom:12px;">
+                {% if session.get('lang') == 'kn' %}ತ್ವರಿತ ಆಯ್ಕೆಗಳು:{% else %}Quick Shortcuts:{% endif %}
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="/" class="btn btn-green">{% if session.get('lang') == 'kn' %}🛍️ ಖರೀದಿ (Shop){% else %}🛍️ Shop / Home{% endif %}</a>
+                <a href="/login" class="btn">{% if session.get('lang') == 'kn' %}🔐 ಪ್ರವೇಶ (Login){% else %}🔐 Login / KYC{% endif %}</a>
+                <a href="/dashboard" class="btn" style="background:#591C21;">{% if session.get('lang') == 'kn' %}📊 ಮಾಹಿತಿ ಫಲಕ (Dashboard){% else %}📊 Dashboard{% endif %}</a>
+                <a href="/gallery" class="btn btn-outline" style="color:#8C3216; border-color:#8C3216;">{% if session.get('lang') == 'kn' %}🖼️ ಚಿತ್ರಸಂಪುಟ (Gallery){% else %}🖼️ Gallery{% endif %}</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

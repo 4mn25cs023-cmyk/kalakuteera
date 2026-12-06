@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product['name'] }} - KALAKUTEERA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4e8d9;">
+
+    <header style="background: #591C21; color: white; padding: 16px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <a href="/" style="color: white; text-decoration: none; font-weight: 900; font-size: 1.3rem;">
+            {% if session.get('lang') == 'kn' %}ಕಲಾಕುಟೀರ{% else %}KALAKUTEERA{% endif %}
+        </a>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <div style="background: #F4E8D9; padding: 6px 14px; border-radius: 20px; font-weight: 900;">
+                <a href="/set_lang/en" style="color: #591C21; text-decoration: none;">EN</a>
+                <span style="color: #591C21;">|</span>
+                <a href="/set_lang/kn" style="color: #591C21; text-decoration: none;">ಕನ್ನಡ</a>
+            </div>
+            <a href="/" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                {% if session.get('lang') == 'kn' %}ಮುಖಪುಟ{% else %}Back to Home{% endif %}
+            </a>
+            {% if session.get('user_id') %}
+                <a href="/dashboard" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                    {% if session.get('lang') == 'kn' %}ಮಾಹಿತಿ ಫಲಕ{% else %}Dashboard{% endif %}
+                </a>
+            {% else %}
+                <a href="/login" class="btn btn-outline" style="color: white; border-color: white; text-decoration: none;">
+                    {% if session.get('lang') == 'kn' %}ಪ್ರವೇಶ{% else %}Login{% endif %}
+                </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="container" style="max-width: 980px; margin-top: 30px; padding-bottom: 40px;">
+        <div style="background: white; border-radius: 12px; padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; box-shadow: 0 4px 14px rgba(0,0,0,0.08);">
+            <div>
+                <img src="{{ url_for('static', filename='uploads/' + product['image_file']) }}" alt="{{ product['name'] }}" style="width: 100%; max-height: 420px; object-fit: cover; border-radius: 8px; border: 1px solid #e5d5c3;">
+            </div>
+
+            <div>
+                <span style="background: #faf5ee; color: #8C3216; padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 0.9rem;">
+                    {{ product['craft_type'] }}
+                </span>
+                <h2 style="margin: 12px 0 6px 0; color: #2B2118;">{{ product['name'] }}</h2>
+                <p style="margin: 0 0 6px 0; color: #555;">
+                    {% if session.get('lang') == 'kn' %}ಮೂಲ ಸ್ಥಳ:{% else %}Authentic Origin:{% endif %} <strong>{{ product['district'] }}, Karnataka</strong>
+                </p>
+                <p style="margin: 0 0 16px 0; color: #555;">
+                    {% if session.get('lang') == 'kn' %}ಮಾರಾಟಗಾರರು:{% else %}Directly from Seller:{% endif %} <strong>{{ product['seller_name'] }}</strong>
+                </p>
+
+                <div style="font-size: 1.8rem; font-weight: 900; color: #1E5631;">₹{{ product['final_price'] }}</div>
+                <p style="margin: 4px 0 18px 0; color: #666; font-size: 0.9rem;">
+                    {% if session.get('lang') == 'kn' %}ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕ ಸೇರಿದಂತೆ (ಸುರಕ್ಷಿತ ಎಸ್ಕ್ರೋ){% else %}Inclusive of platform fees (Secure Escrow){% endif %}
+                </p>
+
+                {% if is_own_product %}
+                    <div style="padding: 14px; background: #faf5ee; border-left: 4px solid #8C3216; border-radius: 6px; color: #591C21;">
+                        {% if session.get('lang') == 'kn' %}ಇದು ನಿಮ್ಮ ಸ್ವಂತ ವಸ್ತುವಾಗಿದೆ.{% else %}You cannot order your own listed item.{% endif %}
+                    </div>
+                {% elif product['stock'] <= 0 %}
+                    <div style="padding: 14px; background: #f8d7da; color: #721c24; border-radius: 6px; font-weight: bold;">
+                        {% if session.get('lang') == 'kn' %}ದಾಸ್ತಾನು ಖಾಲಿಯಾಗಿದೆ{% else %}Out of Stock{% endif %}
+                    </div>
+                {% else %}
+                    <form action="/place_order/{{ product['id'] }}" method="POST" style="display: flex; flex-direction: column; gap: 12px;">
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 120px;">
+                                <label style="display: block; font-weight: bold; margin-bottom: 4px;">
+                                    {% if session.get('lang') == 'kn' %}ಸಂಖ್ಯೆ (Stock: {{ product['stock'] }}):{% else %}Quantity (Stock: {{ product['stock'] }}):{% endif %}
+                                </label>
+                                <input type="number" name="quantity" min="1" max="{{ product['stock'] }}" value="1" required style="width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
+                            </div>
+                            <div style="flex: 1; min-width: 150px;">
+                                <label style="display: block; font-weight: bold; margin-bottom: 4px;">
+                                    {% if session.get('lang') == 'kn' %}ಬೇಕಾದ ದಿನಾಂಕ:{% else %}Required By Date:{% endif %}
+                                </label>
+                                <input type="date" name="delivery_date" style="width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label style="display: block; font-weight: bold; margin-bottom: 4px;">
+                                {% if session.get('lang') == 'kn' %}ತಲುಪಿಸುವ ವಿಳಾಸ:{% else %}Delivery Address:{% endif %}
+                            </label>
+                            <input type="text" name="delivery_address" required placeholder="{% if session.get('lang') == 'kn' %}ಮನೆ ಸಂಖ್ಯೆ, ರಸ್ತೆ, ಪ್ರದೇಶ{% else %}House no., street, locality, city{% endif %}" style="width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
+                        </div>
+
+                        <div>
+                            <label style="display: block; font-weight: bold; margin-bottom: 4px;">
+                                {% if session.get('lang') == 'kn' %}ಪಿನ್ ಕೋಡ್:{% else %}Pincode:{% endif %}
+                            </label>
+                            <input type="text" name="pincode" required placeholder="e.g., 570002" style="width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
+                        </div>
+
+                        <div>
+                            <label style="display: block; font-weight: bold; margin-bottom: 4px;">
+                                {% if session.get('lang') == 'kn' %}ವಿಶೇಷ ಮನವಿ (ಐಚ್ಛಿಕ):{% else %}Custom Request for Seller (Optional):{% endif %}
+                            </label>
+                            <input type="text" name="custom_request" placeholder="{% if session.get('lang') == 'kn' %}ಉದಾ: ಕೆಂಪು ಬಣ್ಣ ಬೇಕು{% else %}e.g., Specific finish or packing note{% endif %}" style="width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
+                        </div>
+
+                        <button type="submit" style="background: #8C3216; color: white; padding: 13px 20px; border: none; border-radius: 6px; font-weight: bold; font-size: 1.05rem; cursor: pointer; margin-top: 6px;">
+                            {% if session.get('lang') == 'kn' %}ಮುಂದುವರಿಯಿರಿ (ಪಾವತಿಗೆ){% else %}Proceed to Secure Checkout{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
