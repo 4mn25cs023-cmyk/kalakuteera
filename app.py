@@ -1270,6 +1270,41 @@ def payment_page(order_id):
 
     if request.method == "POST":
         payment_method = (request.form.get("payment_method") or "UPI / QR Code").strip()
+        
+        # PURE PYTHON VALIDATION REPLACING JAVASCRIPT
+        err_msg = None
+        upi_id = (request.form.get("upi_id") or "").strip()
+        card_num = "".join((request.form.get("card_number") or "").split())
+        card_exp = (request.form.get("card_expiry") or "").strip()
+        card_cvv = (request.form.get("card_cvv") or "").strip()
+        bank_name = (request.form.get("bank_name") or "").strip()
+        nb_user = (request.form.get("nb_user") or "").strip()
+
+        # Relaxed UPI validation rule applied here:
+        if payment_method == "UPI / QR Code" and "@" not in upi_id:
+            err_msg = "Please enter a valid UPI ID (for example, name@upi)."
+        elif payment_method == "Debit / Credit Card" and (len(card_num) < 12 or not card_exp or len(card_cvv) < 3):
+            err_msg = "Please enter card number, expiry (MM/YY), and CVV."
+        elif payment_method == "Net Banking" and (not bank_name or not nb_user):
+            err_msg = "Please select a bank and enter your Net Banking User ID."
+
+        if err_msg:
+            qr_data_uri, upi_uri = build_upi_qr_data_uri(order["total_price"] or 0, order["id"])
+            conn.close()
+            return render_template(
+                "payment.html",
+                order=order,
+                qr_data_uri=qr_data_uri,
+                upi_uri=upi_uri,
+                error=err_msg,
+                selected_method=payment_method,
+                form_upi=upi_id,
+                form_card=request.form.get("card_number") or "",
+                form_expiry=card_exp,
+                form_bank=bank_name,
+                form_nb_user=nb_user,
+            )
+
         new_pay_status = "Pending (Cash on Delivery)" if payment_method == "Cash on Delivery" else "Paid (Escrow Held)"
         new_order_status = "Order Confirmed - Cash on Delivery" if payment_method == "Cash on Delivery" else "Payment Completed - Preparing Item"
         conn.execute(
@@ -1289,8 +1324,6 @@ def payment_page(order_id):
     conn.close()
     qr_data_uri, upi_uri = build_upi_qr_data_uri(order["total_price"] or 0, order["id"])
     return render_template("payment.html", order=order, qr_data_uri=qr_data_uri, upi_uri=upi_uri)
-
-
 @app.route("/receipt/<int:order_id>")
 def receipt_page(order_id):
     user_id = session.get("user_id")

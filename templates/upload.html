@@ -9,10 +9,12 @@
         .step-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
         .step-pill { padding: 6px 8px; border-radius: 5px; font-size: 0.78rem; font-weight: bold; text-align: center; background: #e8ddd0; color: #5c4d42; }
         .step-done { background: #1E5631; color: #ffffff; }
+        
+        /* PURE HTML/CSS NOTIFICATION DROPDOWN */
         .notif-wrap { position: relative; display: inline-block; }
-        .notif-btn { background: #8C3216; color: white; border: none; padding: 8px 14px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; cursor: pointer; }
-        .notif-menu { display: none; position: absolute; right: 0; top: 42px; width: 320px; background: white; color: #2B2118; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); padding: 12px; z-index: 999; border: 1px solid #e5d5c3; text-align: left; }
-        .notif-menu.open { display: block; }
+        .notif-btn { background: #8C3216; color: white; border: none; padding: 8px 14px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; cursor: pointer; list-style: none; }
+        .notif-btn::-webkit-details-marker { display: none; }
+        .notif-menu { position: absolute; right: 0; top: 42px; width: 320px; background: white; color: #2B2118; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); padding: 12px; z-index: 999; border: 1px solid #e5d5c3; text-align: left; }
         .notif-item { padding: 8px; border-bottom: 1px solid #f0e6da; font-size: 0.85rem; }
         .notif-item:last-child { border-bottom: none; }
         .notif-item a { color: #591C21; text-decoration: none; font-weight: bold; }
@@ -30,12 +32,14 @@
                 <span style="color: #591C21;">|</span>
                 <a href="/set_lang/kn" style="color: #591C21; text-decoration: none;">ಕನ್ನಡ</a>
             </div>
-            <div class="notif-wrap">
-                <button type="button" class="notif-btn" onclick="toggleNotifMenu('artisanNotifMenu')">
+            
+            <!-- NO JS DETAILS TAG DROPDOWN -->
+            <details class="notif-wrap">
+                <summary class="notif-btn">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -2px; margin-right: 4px;"><path d="M12 2a7 7 0 0 0-7 7v4.29l-1.71 1.71A1 1 0 0 0 4 17h16a1 1 0 0 0 .71-1.71L19 13.29V9a7 7 0 0 0-7-7zm0 20a3 3 0 0 0 2.83-2H9.17A3 3 0 0 0 12 22z"/></svg>
                     {% if session.get('lang') == 'kn' %}ನವೀಕರಣಗಳು{% else %}Notifications{% endif %} ({{ active_notifications | length }})
-                </button>
-                <div id="artisanNotifMenu" class="notif-menu">
+                </summary>
+                <div class="notif-menu">
                     <div style="font-weight: bold; color: #591C21; margin-bottom: 6px;">
                         {% if session.get('lang') == 'kn' %}ಹೊಸ ಕಚ್ಚಾ ವಸ್ತುಗಳ ಅಪ್‌ಲೋಡ್‌ಗಳು{% else %}New Raw Material Uploads{% endif %}
                     </div>
@@ -49,7 +53,8 @@
                     </div>
                     {% endfor %}
                 </div>
-            </div>
+            </details>
+            
             <a href="/raw_materials" class="btn" style="background: #1E5631; color: white; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-weight: bold;">
                 {% if session.get('lang') == 'kn' %}ಕಚ್ಚಾ ವಸ್ತುಗಳು{% else %}Raw Materials{% endif %}
             </a>
@@ -75,7 +80,8 @@
                 {% if session.get('lang') == 'kn' %}ಹೊಸ ಕರಕುಶಲ ವಸ್ತು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ{% else %}Upload New Craft Item{% endif %}
             </h3>
 
-            <form action="/dashboard/artisan" method="POST" enctype="multipart/form-data" onsubmit="var b=document.getElementById('publishCraftBtn'); if(b){b.disabled=true;}">
+            <!-- NO JS ON ONSUBMIT - DUPLICATES PREVENTED BY PYTHON APP.PY -->
+            <form action="/dashboard/artisan" method="POST" enctype="multipart/form-data">
                 <div class="form-group">
                     <label>{% if session.get('lang') == 'kn' %}ವಸ್ತುವಿನ ಹೆಸರು (ಕನ್ನಡ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಬರೆಯಿರಿ):{% else %}Craft Name (Kannada or English):{% endif %}</label>
                     <input type="text" name="name" required placeholder="{% if session.get('lang') == 'kn' %}ಉದಾ: ಮೈಸೂರು ರೇಷ್ಮೆ ಸೀರೆ{% else %}e.g., Mysuru Silk Saree{% endif %}" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
@@ -129,7 +135,7 @@
                     <input type="file" name="photo" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; background: white;">
                 </div>
 
-                <button id="publishCraftBtn" type="submit" class="btn" style="background: #1E5631; color: white; padding: 12px 24px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                <button type="submit" class="btn" style="background: #1E5631; color: white; padding: 12px 24px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
                     {% if session.get('lang') == 'kn' %}ವಸ್ತು ಪ್ರಕಟಿಸಿ{% else %}Publish Craft Item{% endif %}
                 </button>
             </form>
@@ -222,14 +228,6 @@
             </p>
             {% endfor %}
         </div>
-
     </div>
-
-    <script>
-        function toggleNotifMenu(id) {
-            var el = document.getElementById(id);
-            if (el) { el.classList.toggle("open"); }
-        }
-    </script>
 </body>
 </html>

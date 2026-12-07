@@ -45,7 +45,8 @@
                 {% if session.get('lang') == 'kn' %}ಕಚ್ಚಾ ವಸ್ತು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ{% else %}Upload Raw Material{% endif %}
             </h3>
 
-            <form action="/dashboard/supplier" method="POST" enctype="multipart/form-data" onsubmit="var b=document.getElementById('publishMaterialBtn'); if(b){b.disabled=true;}">
+            <!-- NO JS ON ONSUBMIT - DUPLICATES PREVENTED BY PYTHON APP.PY -->
+            <form action="/dashboard/supplier" method="POST" enctype="multipart/form-data">
                 <div style="display: flex; gap: 14px; flex-wrap: wrap;">
                     <div class="form-group" style="flex: 1; min-width: 200px;">
                         <label>{% if session.get('lang') == 'kn' %}ವಸ್ತುವಿನ ಹೆಸರು (ಕನ್ನಡ ಅಥವಾ ಇಂಗ್ಲಿಷ್):{% else %}Material Name (Kannada or English):{% endif %}</label>
@@ -60,8 +61,6 @@
                             <option value="Clay">{% if session.get('lang') == 'kn' %}ಕುಂಬಾರಿಕೆ ಮಣ್ಣು (Clay){% else %}Clay{% endif %}</option>
                             <option value="Lac & Wood">{% if session.get('lang') == 'kn' %}ಅರಗು ಮತ್ತು ಮರ (Lac & Wood){% else %}Lac & Wood{% endif %}</option>
                             <option value="Natural Dye">{% if session.get('lang') == 'kn' %}ನೈಸರ್ಗಿಕ ಬಣ್ಣ (Natural Dye){% else %}Natural Dye{% endif %}</option>
-                            
-                            <!-- Added Raw Material Option Here -->
                             <option value="Raw Material" selected>{% if session.get('lang') == 'kn' %}ಕಚ್ಚಾ ವಸ್ತು (Raw Material){% else %}Raw Material{% endif %}</option>
                         </select>
                     </div>
@@ -102,7 +101,7 @@
                     <input type="file" name="photo" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; background: white;">
                 </div>
 
-                <button id="publishMaterialBtn" type="submit" class="btn" style="background: #8C3216; color: white; padding: 12px 24px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                <button type="submit" class="btn" style="background: #8C3216; color: white; padding: 12px 24px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
                     {% if session.get('lang') == 'kn' %}ಕಚ್ಚಾ ವಸ್ತು ಪ್ರಕಟಿಸಿ{% else %}+ Upload Material to Marketplace{% endif %}
                 </button>
             </form>
